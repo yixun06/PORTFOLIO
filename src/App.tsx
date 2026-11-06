@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
+import { motion, AnimatePresence, useMotionValue, useScroll, useTransform, useReducedMotion } from 'motion/react';
 import {
   Github,
   Linkedin,
@@ -19,19 +19,24 @@ import {
   Layers,
   Star,
   Terminal,
-  Coffee
+  Coffee,
+  Trash2,
 } from 'lucide-react';
 import JourneyGallery from './components/JourneyGallery';
 import type { JourneyItem } from './components/JourneyLightbox';
 import SmartPocketSpotlight from './components/SmartPocketSpotlight';
+import ProjectsShowcase from './components/ProjectsShowcase';
+import TechnicalArsenal from './components/TechnicalArsenal';
+import { SiPython, SiStreamlit, SiPostgresql, SiSqlalchemy, SiLinux } from 'react-icons/si';
 
 // Base URL for GitHub Pages subdirectory deployment
 const BASE_URL = '/PORTFOLIO/';
 const SMART_POCKET_LINKEDIN_POST = 'https://www.linkedin.com/posts/khew0328_smartpocket-finalyearproject-goldaward-ugcPost-7476619408979808256-0ckX/?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAAFnHAgUBy77INWYhO4yuvL8ibbb8iJ5EXpM';
+const SMART_POCKET_WEB_APP = 'https://smart-pocket-sooty-psi.vercel.app/#/dashboard';
+const SMART_POCKET_APK = 'https://github.com/yixun06/SMART-POCKET/releases/latest/download/app-release.apk';
 
-type MousePosition = { x: number; y: number };
 type ProjectCategory = 'Mobile App' | 'Native Android App' | 'E-commerce Web' | 'Web Forms System' | 'Content Platform' | 'Full Stack Web';
-type ProjectItem = {
+export type ProjectItem = {
   title: string;
   date: string;
   category: ProjectCategory;
@@ -47,21 +52,6 @@ type ProjectItem = {
 };
 
 // ─── Floating Cursor Glow ───────────────────────────────────────────────────
-function CursorGlow({ mousePosition }: { mousePosition: MousePosition }) {
-  return (
-    <motion.div
-      className="pointer-events-none fixed z-0 w-96 h-96 rounded-full"
-      style={{
-        background: 'radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%)',
-        filter: 'blur(40px)',
-      }}
-      animate={{ x: mousePosition.x - 192, y: mousePosition.y - 192 }}
-      transition={{ type: 'spring', stiffness: 80, damping: 25, mass: 0.2 }}
-    />
-  );
-}
-
-// ─── Animated Counter ────────────────────────────────────────────────────────
 function AnimatedCounter({ target, suffix = '' }: { target: number; suffix?: string }) {
   const [count, setCount] = useState(0);
   const ref = useRef(null);
@@ -102,12 +92,6 @@ function ProjectCard({ project, idx, featured }: { project: ProjectItem; idx: nu
     'Content Platform': <BookOpen size={12} />,
     'Full Stack Web': <Layers size={12} />,
   };
-  const codeLines = project.codeLines ?? [
-    `const project = "${project.title}";`,
-    'buildPortfolioCard(project);',
-    'deploy.showcase();',
-    '// Portfolio ready',
-  ];
   const hasContributionDetails = Boolean(project.myPart?.length || project.teamPart?.length);
 
   return (
@@ -130,50 +114,27 @@ function ProjectCard({ project, idx, featured }: { project: ProjectItem; idx: nu
         transition={{ duration: 0.4 }}
       />
 
-      {/* Project image placeholder with gradient */}
-      <div className={`relative overflow-hidden ${featured ? 'h-48' : 'h-36'}`}>
-        <div className={`absolute inset-0 ${featured
-          ? 'bg-gradient-to-br from-indigo-900/60 via-slate-900 to-purple-900/40'
-          : 'bg-gradient-to-br from-slate-800 to-slate-900'}`} />
-
-        {/* Decorative code lines */}
-        <div className="absolute inset-0 flex flex-col justify-center px-6 opacity-30 font-mono text-xs text-indigo-300 space-y-1 select-none">
-          {codeLines.map((line, i) => (
-            <div key={line} style={{ paddingLeft: `${i * 8}px` }}>{line}</div>
-          ))}
-        </div>
-        {/* Category badge */}
-        <div className="absolute top-4 left-4 flex items-center space-x-1.5 px-3 py-1.5 bg-black/60 backdrop-blur-sm border border-slate-700/50 rounded-full">
-          <span className="text-indigo-400">{categoryIcons[project.category] || <Code2 size={12} />}</span>
-          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-300">{project.category}</span>
-        </div>
-
-        {/* Date badge */}
-        <div className="absolute top-4 right-4 px-3 py-1.5 bg-black/60 backdrop-blur-sm border border-slate-700/50 rounded-full">
-          <span className="text-[10px] font-mono text-slate-400">{project.date}</span>
-        </div>
-
-        {featured && (
-          <div className="absolute bottom-4 left-4">
-            <span className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-indigo-500/20 border border-indigo-500/30 rounded-full text-xs text-indigo-300 font-medium">
-              <Star size={10} className="fill-indigo-400 text-indigo-400" />
-              <span>Featured Project</span>
-            </span>
-          </div>
-        )}
+      {project.title === 'CarGo' && (
+        <img src={`${BASE_URL}cargo-screenshots/01-booking-page.png`} alt="CarGo car booking page" loading="lazy" width={1895} height={948} className="aspect-video w-full object-cover object-top" />
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-6 py-4 text-xs text-slate-300">
+        <span className="inline-flex items-center gap-2">{categoryIcons[project.category]} {project.category}</span>
+        <span>{project.date}</span>
       </div>
 
       {/* Content */}
       <div className="flex flex-col flex-grow p-6">
-        <h4 className={`font-bold text-white mb-2 tracking-tight group-hover:text-indigo-400 transition-colors ${featured ? 'text-2xl' : 'text-xl'}`}>
+        <h3 className={`font-bold text-white mb-2 tracking-tight group-hover:text-indigo-400 transition-colors ${featured ? 'text-2xl' : 'text-xl'}`}>
           {project.title}
-        </h4>
+        </h3>
         <p className={`text-slate-400 leading-relaxed mb-5 flex-grow ${featured ? 'text-base' : 'text-sm'}`}>
           {project.desc}
         </p>
 
         {hasContributionDetails && (
-          <div className="mb-5 space-y-4 border-y border-slate-800/60 py-4">
+          <details className="mb-5 border-y border-slate-800/60 py-4">
+            <summary className="cursor-pointer font-semibold text-indigo-200">View contributions</summary>
+            <div className="mt-4 space-y-4">
             {project.myPart?.length ? (
               <div>
                 <p className="mb-2 text-[10px] font-black uppercase tracking-[0.22em] text-emerald-400">My part</p>
@@ -201,7 +162,8 @@ function ProjectCard({ project, idx, featured }: { project: ProjectItem; idx: nu
                 </ul>
               </div>
             ) : null}
-          </div>
+            </div>
+          </details>
         )}
 
         {/* Tech stack */}
@@ -248,63 +210,73 @@ function ProjectCard({ project, idx, featured }: { project: ProjectItem; idx: nu
 // ─── Main App ────────────────────────────────────────────────────────────────
 export default function App() {
   const EMAIL_ADDRESS = 'yixunkhew0328@gmail.com';
-  const EMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL_ADDRESS)}&su=${encodeURIComponent('Portfolio Inquiry')}`;
+  const EMAIL_COMPOSE_URL = `mailto:${EMAIL_ADDRESS}?subject=${encodeURIComponent('Portfolio Inquiry')}`;
+  const [emailCopyStatus, setEmailCopyStatus] = useState('');
   const [activeSection, setActiveSection] = useState('home');
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [cardTilt, setCardTilt] = useState({ x: 0, y: 0 });
   const [profileImageError, setProfileImageError] = useState(false);
+  const [portraitPrankPhase, setPortraitPrankPhase] = useState<'ready' | 'not-found' | 'prank'>('ready');
+  const [portraitDragging, setPortraitDragging] = useState(false);
+  const [invoiceRequest, setInvoiceRequest] = useState(0);
+  const portraitDragX = useMotionValue(0);
+  const portraitTilt = useTransform(portraitDragX, [-42, 190], [-7, 11]);
 
+  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const heroY = useTransform(scrollYProgress, [0, 0.2], [0, 80]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
 
-  const navItems = ['Home', 'Skills', 'Projects', 'Experience', 'Contact'];
+  const startPortraitPrank = () => {
+    setPortraitPrankPhase('not-found');
+  };
+
+  useEffect(() => {
+    if (portraitPrankPhase === 'ready') return;
+    const timer = window.setTimeout(() => {
+      setPortraitPrankPhase(portraitPrankPhase === 'not-found' ? 'prank' : 'ready');
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [portraitPrankPhase]);
+
+  useEffect(() => {
+    if (portraitPrankPhase === 'ready') return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPortraitPrankPhase('ready');
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [portraitPrankPhase]);
+
+  const navItems = ['Home', 'Projects', 'Skills', 'Education', 'Experience', 'Contact'];
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
-      const sections = ['home', 'skills', 'projects', 'experience', 'contact'];
+      const sections = ['home', 'projects', 'skills', 'education', 'experience', 'contact'];
+      let current = 'home';
       for (const section of sections) {
         const el = document.getElementById(section);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 160 && rect.bottom >= 100) {
-            setActiveSection(section);
-            break;
-          }
-        }
+        if (el && el.getBoundingClientRect().top <= 180) current = section;
       }
+      setActiveSection(current);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll);
+    return () => { window.removeEventListener('scroll', handleScroll); window.removeEventListener('resize', handleScroll); };
   }, []);
 
   useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) => setMousePosition({ x: e.clientX, y: e.clientY });
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+    if (!mobileMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMobileMenuOpen(false); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [mobileMenuOpen]);
 
   const scrollTo = (id: string) => {
     setMobileMenuOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleProfileCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    setCardTilt({
-      x: (0.5 - y / rect.height) * 14,
-      y: (x / rect.width - 0.5) * 14,
-    });
-  };
-
-  const openEmailClient = (e?: React.MouseEvent<HTMLElement>) => {
-    if (e) e.preventDefault();
-    window.open(EMAIL_COMPOSE_URL, '_blank', 'noopener,noreferrer');
+    window.location.hash = id;
   };
 
   const fadeInUp = {
@@ -321,7 +293,7 @@ export default function App() {
       title: 'Smart Water Filter Monitoring App',
       date: '2026',
       category: 'Native Android App',
-      desc: 'A native Android app for smart water filter fault reporting and maintenance tracking, using Firebase Auth and Cloud Firestore for role-based realtime workflows.',
+      desc: 'Android application connecting community fault reporting with operator maintenance workflows.',
       tech: ['Java', 'Android Studio', 'Firebase Auth', 'Cloud Firestore', 'XML UI', 'GPS'],
       demoUrl: 'https://drive.google.com/file/d/1qkDx-Vn3bos_3jsCySAN3oZ4OTNO7Upa/view?usp=drive_link',
       demoLabel: 'Demo Video',
@@ -407,42 +379,11 @@ export default function App() {
     },
   ];
 
-  const skills = [
-    {
-      title: 'Mobile Development',
-      icon: Smartphone,
-      skills: ['Flutter', 'Dart', 'Native Android', 'Java', 'Firebase Auth & Firestore', 'Provider / Riverpod'],
-      highlight: true,
-      color: 'indigo',
-    },
-    {
-      title: 'Frontend Engineering',
-      icon: Globe,
-      skills: ['HTML5', 'CSS3', 'JavaScript ES6+', 'React.js'],
-      highlight: false,
-      color: 'slate',
-    },
-    {
-      title: 'Backend Architecture',
-      icon: Database,
-      skills: ['C# / .NET', 'PHP', 'ASP.NET Web Forms', 'SQL Server', 'MySQL'],
-      highlight: false,
-      color: 'slate',
-    },
-    {
-      title: 'Tools & Workflow',
-      icon: Code2,
-      skills: ['Git & GitHub', 'Figma', 'Responsive Design', 'Agile / Scrum', 'VS Code', 'Microsoft Tools'],
-      highlight: false,
-      color: 'slate',
-    },
-  ];
-
   const achievements = [
     { title: 'Best of the Best Award', event: 'Smart Pocket — Final Year Project Exhibition 2025/2026' },
     { title: 'Gold Award', event: 'Smart Pocket — Final Year Project Exhibition 2025/2026' },
     { title: 'Gold Award', event: 'EzPark Mobile Prototype — Youth Entrepreneurship Challenge (YEC), FIMEx 2025' },
-    { title: "Dean's List", event: 'Awarded for 3 consecutive semesters' },
+    { title: "Dean's List", event: 'Diploma in Computer Science · 3 consecutive semesters' },
     { title: 'Team Leader', event: 'Liaison Team, Chinese Debate Competition (2025)' },
     { title: 'President', event: '1st Kluang Company Boys\' Brigade (2023)' },
     { title: 'Committee Member', event: 'Judging Team, UMPSA × HUAWEI AppGallery Mobile App Competition' },
@@ -457,37 +398,34 @@ export default function App() {
         style={{ scaleX: scrollYProgress }}
       />
 
-      <CursorGlow mousePosition={mousePosition} />
 
       {/* ── NAV ─────────────────────────────────────────── */}
-      <nav className={`fixed top-[2px] w-full z-50 transition-all duration-300 ${scrolled
-        ? 'bg-[#080810]/95 backdrop-blur-xl shadow-md shadow-black/30 border-b border-slate-800/80 py-3'
-        : 'bg-transparent py-5'}`}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between">
-          <motion.div
-            whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
-            className="flex items-center space-x-3 cursor-pointer z-50"
-            onClick={() => scrollTo('home')}
+      <nav aria-label="Main navigation" className={`floating-nav fixed top-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-5xl -translate-x-1/2 rounded-2xl border border-white/15 bg-slate-900/90 shadow-2xl shadow-black/40 backdrop-blur-xl transition-colors duration-300 ${scrolled ? 'border-indigo-400/25' : ''}`}>
+        <div className="relative z-10 mx-auto flex min-h-[64px] items-center justify-between gap-3 px-3 sm:px-4">
+          <motion.a
+            href="#home"
+            className="nav-brand flex items-center space-x-3 z-50"
           >
-            <div className="w-9 h-9 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center font-black text-lg text-white shadow-lg shadow-indigo-500/30 select-none">KX</div>
-            <span className="text-base font-bold tracking-tight text-white hidden sm:block">
+            <div className="nav-brand-mark w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm text-white select-none">KX</div>
+            <span className="text-base font-bold tracking-tight text-white hidden lg:block">
               Khew Yi Xun<span className="text-indigo-500">.</span>
             </span>
-          </motion.div>
+          </motion.a>
 
           {/* Desktop nav */}
-          <div className="hidden md:flex items-center space-x-1">
+          <div className="hidden lg:flex items-center space-x-1">
             {navItems.map(item => {
               const id = item.toLowerCase();
               const isActive = activeSection === id;
               return (
-                <button
+                <a
                   key={item}
-                  onClick={() => scrollTo(id)}
-                  className={`relative px-4 py-2 rounded-lg text-xs font-semibold uppercase tracking-widest transition-all duration-200
+                  href={`#${id}`}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`nav-link relative inline-flex min-h-11 items-center px-3 lg:px-4 rounded-xl text-xs font-semibold uppercase tracking-widest transition-all duration-200
                     ${isActive
                       ? 'text-white bg-indigo-500/15 border border-indigo-500/30'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-800/60'}`}
+                      : 'text-slate-300 hover:text-white hover:bg-white/10'}`}
                 >
                   {item}
                   {isActive && (
@@ -496,7 +434,7 @@ export default function App() {
                       className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-indigo-400"
                     />
                   )}
-                </button>
+                </a>
               );
             })}
           </div>
@@ -505,16 +443,17 @@ export default function App() {
             <motion.button
               whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
               onClick={() => scrollTo('contact')}
-              className="hidden md:flex items-center space-x-2 bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-500/20"
+              className="nav-contact hidden lg:flex min-h-11 items-center space-x-2 text-white px-5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all"
             >
               <span>Hire Me</span>
               <ArrowRight size={14} />
             </motion.button>
 
             <button
-              className="md:hidden z-50 p-2 text-white hover:bg-slate-800 rounded-lg transition-colors"
+              className="lg:hidden z-50 flex h-11 w-11 items-center justify-center text-white hover:bg-slate-800 rounded-xl transition-colors"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              aria-label="Toggle menu"
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -527,22 +466,23 @@ export default function App() {
         {mobileMenuOpen && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-[#080810]/98 backdrop-blur-2xl flex flex-col justify-center items-center md:hidden"
+            className="fixed inset-0 z-40 bg-[#080810]/98 backdrop-blur-2xl flex flex-col justify-center items-center lg:hidden overflow-y-auto py-24"
           >
             <div className="flex flex-col items-center space-y-6">
               {navItems.map((item, i) => (
-                <motion.button
+                <motion.a
+                  href={`#${item.toLowerCase()}`}
                   key={item}
                   initial={{ opacity: 0, x: -30 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.06 }}
                   whileTap={{ scale: 0.95 }}
-                  onClick={() => scrollTo(item.toLowerCase())}
+                  onClick={() => setMobileMenuOpen(false)}
                   className={`text-3xl font-black tracking-tight transition-colors
                     ${activeSection === item.toLowerCase() ? 'text-indigo-400' : 'text-slate-300 hover:text-white'}`}
                 >
                   {item}
-                </motion.button>
+                </motion.a>
               ))}
               <motion.button
                 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}
@@ -572,7 +512,7 @@ export default function App() {
             style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
 
           <motion.div
-            style={{ y: heroY, opacity: heroOpacity }}
+            style={reduceMotion ? undefined : { y: heroY, opacity: heroOpacity }}
             className="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-12 gap-8 md:gap-12 items-center relative z-10 w-full py-12 md:py-0"
           >
             {/* Text */}
@@ -587,11 +527,11 @@ export default function App() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500" />
                 </span>
-                <span>Seeking Internship · 17 Aug 2026 – 29 Jan 2027</span>
+                <span>Software Development · Business Automation</span>
               </motion.div>
 
               <motion.h1 variants={fadeInUp}
-                className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white leading-[1.05] tracking-tight mb-6"
+                className="hero-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white leading-[1.05] tracking-tight mb-6"
               >
                 Full Stack<br className="hidden sm:block" />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-500"> Developer.</span>
@@ -600,7 +540,7 @@ export default function App() {
               <motion.p variants={fadeInUp}
                 className="text-base md:text-lg text-slate-400 leading-relaxed max-w-lg mx-auto md:mx-0 mb-8"
               >
-                Hi, I'm <strong className="text-white font-bold">Khew Yi Xun</strong>. A CS student at UMPSA crafting seamless digital experiences across <strong className="text-indigo-300">Web & Mobile</strong> with modern toolkits.
+                Hi, I'm <strong className="text-white font-bold">Khew Yi Xun</strong>. I build mobile, web and business automation systems — from product interfaces to data workflows and deployment.
               </motion.p>
 
               <motion.div variants={fadeInUp}
@@ -640,6 +580,7 @@ export default function App() {
                     key={label}
                     whileHover={{ y: -3 }}
                     href={href}
+                    aria-label={label}
                     target={href.startsWith('mailto') ? undefined : '_blank'}
                     rel="noreferrer"
                     className="flex items-center space-x-2 text-slate-500 hover:text-white transition-colors group"
@@ -656,43 +597,93 @@ export default function App() {
               initial={{ opacity: 0, scale: 0.85, rotate: -4 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
               transition={{ duration: 0.9, type: 'spring', stiffness: 90 }}
-              className="col-span-12 md:col-span-5 flex justify-center"
+              className="portrait-column col-span-12 md:col-span-5 flex justify-center"
             >
-              <motion.div
-                onMouseMove={handleProfileCardMove}
-                onMouseLeave={() => setCardTilt({ x: 0, y: 0 })}
-                style={{ transform: `perspective(1200px) rotateX(${cardTilt.x}deg) rotateY(${cardTilt.y}deg)` }}
-                className="relative w-full max-w-xs sm:max-w-sm aspect-[4/5] rounded-3xl overflow-hidden cursor-pointer transition-transform duration-150 group will-change-transform"
-              >
-                {/* Card frame */}
-                <div className="absolute inset-0 rounded-3xl border border-indigo-500/20 shadow-[0_0_36px_rgba(99,102,241,0.18)] pointer-events-none z-30" />
+              <div className={`portrait-stage portrait-stage--${portraitPrankPhase}`}>
+                {portraitPrankPhase === 'ready' ? (
+                  <>
+                    <motion.div
+                      drag="x"
+                      dragConstraints={{ left: -42, right: 190 }}
+                      dragElastic={0.22}
+                      dragSnapToOrigin={!reduceMotion}
+                      dragMomentum={false}
+                      style={{ x: portraitDragX, rotate: portraitTilt, touchAction: 'pan-y' }}
+                      whileHover={reduceMotion ? undefined : { scale: 1.015 }}
+                      whileDrag={{ scale: 1.035, cursor: 'grabbing' }}
+                      onDragStart={() => setPortraitDragging(true)}
+                      onDragEnd={(_, info) => {
+                        setPortraitDragging(false);
+                        if (reduceMotion) portraitDragX.set(0);
+                        if (info.offset.x > 100) startPortraitPrank();
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                          event.preventDefault();
+                          portraitDragX.set(event.key === 'ArrowLeft' ? -24 : 24);
+                          window.setTimeout(() => portraitDragX.set(0), reduceMotion ? 0 : 180);
+                        } else if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          startPortraitPrank();
+                        }
+                      }}
+                      role="button"
+                      aria-label="Profile photo. Drag it into the trash for a surprise, or press Enter."
+                      tabIndex={0}
+                      className="hero-portrait relative w-full max-w-xs sm:max-w-sm aspect-[4/5] rounded-3xl overflow-hidden group"
+                    >
+                      <div className="absolute inset-0 rounded-3xl border border-indigo-500/20 shadow-[0_0_36px_rgba(99,102,241,0.18)] pointer-events-none z-30" />
+                      <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/10 to-transparent z-20 pointer-events-none rounded-3xl" />
+                      <div className="portrait-throw-hint" aria-hidden="true">
+                        <span>DRAG TO BIN</span><ArrowRight size={13} />
+                      </div>
+                      <img
+                        src={`${BASE_URL}profile.jpg`}
+                        alt="Khew Yi Xun"
+                        loading="eager"
+                        decoding="async"
+                        draggable={false}
+                        className={`absolute inset-0 z-10 w-full h-full object-cover rounded-3xl transition-transform duration-700 group-hover:scale-105 ${profileImageError ? 'hidden' : 'block'}`}
+                        onLoad={() => setProfileImageError(false)}
+                        onError={() => setProfileImageError(true)}
+                      />
+                      <div
+                        className={`fallback-avatar absolute inset-0 rounded-3xl bg-gradient-to-br from-indigo-900/80 to-slate-900 items-center justify-center z-10 ${profileImageError ? 'flex' : 'hidden'}`}
+                        aria-hidden={!profileImageError}
+                      >
+                        <div className="text-center">
+                          <div className="w-28 h-28 rounded-full bg-indigo-600/30 border-2 border-indigo-500/40 flex items-center justify-center mx-auto mb-4">
+                            <span className="text-5xl font-black text-indigo-300">KX</span>
+                          </div>
+                          <p className="text-slate-400 text-sm">Profile Photo</p>
+                        </div>
+                      </div>
+                    </motion.div>
 
-                <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/10 to-transparent z-20 pointer-events-none rounded-3xl" />
-
-                <img
-                  src={`${BASE_URL}profile.jpg`}
-                  alt="Khew Yi Xun"
-                  loading="eager"
-                  decoding="async"
-                  draggable={false}
-                  className={`absolute inset-0 z-10 w-full h-full object-cover rounded-3xl transition-transform duration-700 group-hover:scale-105 ${profileImageError ? 'hidden' : 'block'}`}
-                  onLoad={() => setProfileImageError(false)}
-                  onError={() => setProfileImageError(true)}
-                />
-
-                {/* Fallback if image not found */}
-                <div
-                  className={`fallback-avatar absolute inset-0 rounded-3xl bg-gradient-to-br from-indigo-900/80 to-slate-900 items-center justify-center z-10 ${profileImageError ? 'flex' : 'hidden'}`}
-                  aria-hidden={!profileImageError}
-                >
-                  <div className="text-center">
-                    <div className="w-28 h-28 rounded-full bg-indigo-600/30 border-2 border-indigo-500/40 flex items-center justify-center mx-auto mb-4">
-                      <span className="text-5xl font-black text-indigo-300">KX</span>
+                    <div className={`portrait-trash-target ${portraitDragging ? 'is-active' : ''}`}>
+                      <button type="button" className="portrait-trash-button" onClick={startPortraitPrank} aria-label="Throw profile photo in the trash for a surprise">
+                        <Trash2 size={23} strokeWidth={1.8} />
+                      </button>
                     </div>
-                    <p className="text-slate-400 text-sm">Profile Photo</p>
-                  </div>
-                </div>
-              </motion.div>
+                  </>
+                ) : (
+                  <motion.div
+                    key={portraitPrankPhase}
+                    initial={reduceMotion ? false : { opacity: 0, scale: 0.94, rotate: portraitPrankPhase === 'prank' ? 2 : -2 }}
+                    animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                    transition={{ duration: reduceMotion ? 0 : 0.45, type: 'spring', stiffness: 180, damping: 20 }}
+                    className={`portrait-prank-card portrait-prank-card--${portraitPrankPhase}`}
+                    role="img"
+                    aria-label={portraitPrankPhase === 'not-found' ? 'Crying user not found avatar, shown for three seconds' : 'Prank portrait, shown for three seconds before the original profile returns'}
+                  >
+                    <img
+                      src={`${BASE_URL}${portraitPrankPhase === 'not-found' ? 'crying-user-not-found.png' : 'portrait-prank.png'}`}
+                      alt=""
+                      className="portrait-prank-image"
+                    />
+                  </motion.div>
+                )}
+              </div>
             </motion.div>
           </motion.div>
 
@@ -707,13 +698,14 @@ export default function App() {
         </section>
 
         {/* ── STATS BAR ─────────────────────────────────── */}
-        <section aria-label="Smart Pocket award announcement" className="relative border-y border-amber-400/15 bg-amber-400/[0.035]">
-          <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-7">
+        <div className="portfolio-highlights">
+        <section aria-label="Smart Pocket award announcement" className="relative">
+          <div className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 sm:pt-12">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"
+              className="achievement-note flex flex-col gap-5 rounded-2xl px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7"
             >
               <div className="flex items-start gap-4">
                 <div className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl border border-amber-400/25 bg-amber-400/10 text-amber-300 shadow-lg shadow-amber-950/20">
@@ -737,27 +729,49 @@ export default function App() {
           </div>
         </section>
 
-        <section className="py-10 border-y border-slate-800/50 bg-slate-900/20">
+        <section aria-label="Portfolio statistics" className="pb-10 pt-8 sm:pb-14 sm:pt-10">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
               {[
                 { value: 6, suffix: '+', label: 'Projects Built' },
-                { value: 381, suffix: '/400', label: 'CGPA Score', display: '3.81' },
-                { value: 3, suffix: '×', label: "Dean's List" },
-                { value: 2, suffix: '', label: 'FYP Awards' },
+                { value: 382, suffix: '/400', label: 'Diploma CGPA', display: '3.82' },
+                { value: 3, suffix: '×', label: "Diploma Dean's List" },
+                { value: 2, suffix: '', label: 'Diploma FYP Awards' },
               ].map(({ value, suffix, label, display }, i) => (
                 <div key={i} className="text-center">
                   <div className="text-2xl sm:text-3xl font-black text-white mb-1">
                     {display ? display : <AnimatedCounter target={value} suffix={suffix} />}
                   </div>
-                  <div className="text-xs text-slate-500 uppercase tracking-widest font-semibold">{label}</div>
+                  <div className="text-xs text-slate-400 uppercase tracking-widest font-semibold">{label}</div>
                 </div>
               ))}
             </div>
           </div>
         </section>
+        </div>
 
         {/* ── SKILLS ────────────────────────────────────── */}
+        <section id="projects" className="py-20 md:py-28 border-t border-slate-800/30">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <motion.div
+              initial="hidden" whileInView="visible" viewport={{ once: true }}
+              variants={stagger}
+              className="mb-10 text-center"
+            >
+              <motion.p variants={fadeInUp} className="text-xs font-black uppercase tracking-[0.3em] text-indigo-500 mb-3">Portfolio</motion.p>
+              <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight">Featured Projects.</motion.h2>
+            </motion.div>
+
+            <ProjectsShowcase
+              projects={projects}
+              invoiceRequest={invoiceRequest}
+              smartPocketDetail={<><SmartPocketSpotlight linkedInUrl={SMART_POCKET_LINKEDIN_POST} webAppUrl={SMART_POCKET_WEB_APP} androidApkUrl={SMART_POCKET_APK} /><JourneyGallery items={smartPocketJourney} /></>}
+              renderProjectDetail={(project) => <ProjectCard project={project} idx={0} featured={false} />}
+            />
+          </div>
+        </section>
+
+        {/* ── EXPERIENCE & EDUCATION ────────────────────── */}
         <section id="skills" className="py-20 md:py-28 relative">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <motion.div
@@ -769,69 +783,12 @@ export default function App() {
               <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight">Built for web <span className="text-slate-500">&</span> mobile.</motion.h2>
             </motion.div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
-              {skills.map((cat, idx) => (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  whileHover={{ y: -4 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: idx * 0.1 }}
-                  className={`p-6 md:p-8 rounded-2xl border transition-all duration-300 group
-                    ${cat.highlight
-                      ? 'bg-indigo-950/30 border-indigo-500/30 shadow-lg shadow-indigo-500/5'
-                      : 'bg-slate-900/40 border-slate-800 hover:border-slate-600'}`}
-                >
-                  <h3 className="text-white text-base font-bold mb-5 flex items-center">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center mr-3 transition-transform group-hover:scale-110
-                      ${cat.highlight ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-indigo-400'}`}>
-                      <cat.icon size={18} />
-                    </div>
-                    {cat.title}
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {cat.skills.map(skill => (
-                      <span key={skill}
-                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors
-                          ${cat.highlight
-                            ? 'bg-indigo-500/10 border-indigo-500/20 text-indigo-300 hover:border-indigo-400/50'
-                            : 'bg-slate-800/60 border-slate-700 text-slate-300 hover:border-slate-500 hover:text-white'}`}>
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </motion.div>
-              ))}
-            </div>
+            <div className="showcase-wide-shell"><TechnicalArsenal /></div>
           </div>
         </section>
 
         {/* ── PROJECTS ──────────────────────────────────── */}
-        <section id="projects" className="py-20 md:py-28 border-t border-slate-800/30">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <motion.div
-              initial="hidden" whileInView="visible" viewport={{ once: true }}
-              variants={stagger}
-              className="mb-14 text-center md:text-left"
-            >
-              <motion.p variants={fadeInUp} className="text-xs font-black uppercase tracking-[0.3em] text-indigo-500 mb-3">Portfolio</motion.p>
-              <motion.h2 variants={fadeInUp} className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight">Featured Projects.</motion.h2>
-            </motion.div>
-
-            <SmartPocketSpotlight linkedInUrl={SMART_POCKET_LINKEDIN_POST} />
-            <JourneyGallery items={smartPocketJourney} />
-
-            <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
-              {projects.map((project, idx) => (
-                <ProjectCard key={idx} project={project} idx={idx} featured={project.featured} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── EXPERIENCE & EDUCATION ────────────────────── */}
-        <section id="experience" className="py-20 md:py-28 border-t border-slate-800/30 bg-slate-900/10">
+        <section id="education" className="py-20 md:py-28 border-t border-slate-800/30 bg-slate-900/10">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
 
             {/* Education */}
@@ -843,23 +800,27 @@ export default function App() {
                 <h2 className="text-2xl md:text-3xl font-black text-white tracking-tight">Education</h2>
               </motion.div>
 
-              <div className="relative border-l border-slate-800 ml-4 space-y-10">
-                <motion.div variants={fadeInUp} className="relative pl-8">
-                  <span className="absolute w-3.5 h-3.5 rounded-full bg-indigo-500 left-[-7px] top-1 ring-4 ring-[#080810]" />
-                  <div className="text-[10px] font-mono text-indigo-400 mb-2 uppercase tracking-wider">2024 – Present</div>
-                  <h4 className="text-lg font-bold text-white">Diploma in Computer Science</h4>
-                  <p className="text-slate-400 text-sm mt-1">Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)</p>
-                  <div className="mt-3 inline-flex items-center space-x-1.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold px-3 py-1.5 rounded-lg text-xs">
+              <div className="relative border-l border-indigo-400/25 ml-3 space-y-8">
+                <motion.div variants={fadeInUp} className="relative pl-7 sm:pl-9">
+                  <span className="absolute w-3 h-3 rounded-full bg-indigo-400 left-[-7px] top-7 ring-4 ring-[#080810]" />
+                  <div className="rounded-2xl border border-indigo-400/20 bg-slate-900/50 p-5 sm:p-6">
+                  <div className="text-xs font-semibold text-indigo-300 mb-3 tracking-wide">2024 – Present</div>
+                  <h3 className="text-lg font-bold text-white">Diploma in Computer Science</h3>
+                  <p className="text-slate-300 text-sm mt-2 leading-relaxed">Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)</p>
+                  <div className="mt-5 inline-flex items-center space-x-1.5 bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-bold px-3 py-1.5 rounded-lg text-xs">
                     <Star size={11} className="fill-emerald-400" />
-                    <span>CGPA: 3.81 / Dean's List</span>
+                    <span>Diploma CGPA: 3.82 / Dean's List</span>
+                  </div>
                   </div>
                 </motion.div>
 
-                <motion.div variants={fadeInUp} className="relative pl-8">
-                  <span className="absolute w-3.5 h-3.5 rounded-full bg-slate-700 left-[-7px] top-1 ring-4 ring-[#080810]" />
-                  <div className="text-[10px] font-mono text-slate-500 mb-2 uppercase tracking-wider">2019 – 2023</div>
-                  <h4 className="text-lg font-bold text-slate-300">SPM — 9As 1B+</h4>
-                  <p className="text-slate-500 text-sm mt-1">SMK Jalan Mengkibol </p>
+                <motion.div variants={fadeInUp} className="relative pl-7 sm:pl-9">
+                  <span className="absolute w-3 h-3 rounded-full border-2 border-indigo-400 bg-[#080810] left-[-7px] top-7 ring-4 ring-[#080810]" />
+                  <div className="rounded-2xl border border-slate-800 bg-slate-900/25 p-5 sm:p-6">
+                  <div className="text-xs font-semibold text-slate-400 mb-3 tracking-wide">2019 – 2023</div>
+                  <h3 className="text-lg font-bold text-white">SPM — 9As 1B+</h3>
+                  <p className="text-slate-300 text-sm mt-2">SMK Jalan Mengkibol</p>
+                  </div>
                 </motion.div>
               </div>
             </motion.div>
@@ -870,13 +831,17 @@ export default function App() {
                 <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center mr-3">
                   <Award className="text-amber-400" size={20} />
                 </div>
-                <h2 className="text-2xl md:text-3xl font-black text-white tracking-tight">Highlights</h2>
+                <h2 className="text-2xl md:text-3xl font-black text-white tracking-tight">Awards &amp; Leadership</h2>
               </motion.div>
 
-              <div className="space-y-3">
-                {achievements.map((item, i) => (
+              <div className="space-y-7">
+                {[{ label: 'Awards', items: achievements.slice(0, 4) }, { label: 'Leadership', items: achievements.slice(4) }].map(group => (
+                <section key={group.label} aria-label={group.label}>
+                <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-400">{group.label}</h3>
+                <div className="space-y-3">
+                {group.items.map((item) => (
                   <motion.div
-                    key={i}
+                    key={`${item.title}-${item.event}`}
                     variants={fadeInUp}
                     whileHover={{ x: 4 }}
                     className="flex items-start p-4 md:p-5 rounded-xl bg-slate-900/40 border border-slate-800 hover:border-slate-600 hover:bg-slate-900/70 transition-all group cursor-default"
@@ -890,8 +855,65 @@ export default function App() {
                     </div>
                   </motion.div>
                 ))}
+                </div>
+                </section>
+                ))}
               </div>
             </motion.div>
+          </div>
+        </section>
+
+        <section id="experience" className="py-20 md:py-28 border-t border-slate-800/30">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6">
+            <div className="max-w-5xl mx-auto">
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-indigo-400 mb-3">Professional journey</p>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight">Experience.</h2>
+              <ol className="experience-timeline">
+              <li className="experience-entry">
+              <span aria-hidden="true" className="experience-node" />
+              <article>
+                <div className="experience-company">
+                  <div className="experience-logo"><img src={`${import.meta.env.BASE_URL}project-media/zenxin-organic-logo.webp`} alt="" width="1600" height="1600" loading="lazy" /></div>
+                  <div className="experience-company-copy">
+                    <p className="experience-period">Aug 2026 – Present <span aria-hidden="true">·</span> Internship</p>
+                    <h3>ZENXIN Organic Food</h3>
+                    <p className="experience-role">Software Development and Technical Support</p>
+                    <p className="experience-location">Kluang, Johor, Malaysia · On-site</p>
+                  </div>
+                </div>
+                <div className="experience-projects">
+                  <section className="experience-project" aria-labelledby="experience-invoicegather">
+                    <div className="experience-project-heading">
+                      <div><p className="experience-eyebrow">Featured work</p><h4 id="experience-invoicegather">InvoiceGather</h4></div>
+                      <a href="#projects" onClick={() => setInvoiceRequest(request => request + 1)} className="experience-project-link">View project <ArrowRight size={16} aria-hidden="true" /></a>
+                    </div>
+                    <p className="experience-summary">Independently designed, developed, and deployed a full-stack system that streamlines e-commerce operations and financial review.</p>
+                    <ul className="experience-points">
+                      <li>Automated POS-ready product summaries and order lifecycle tracking, reducing data-entry time by approximately 96% (26+ hours to ~1 hour per month).</li>
+                      <li>Built order-level reconciliation and analytics to surface marketplace fees, payouts, order statuses, and discrepancies.</li>
+                      <li>Led architecture, database design, testing, and Linux deployment, using AI coding agents to assist implementation. The system was adopted in real business operations.</li>
+                    </ul>
+                    <div className="experience-technologies" aria-label="InvoiceGather technologies">
+                      {[
+                        { name: 'Python', Icon: SiPython, color: '#ffdb70' },
+                        { name: 'Streamlit', Icon: SiStreamlit, color: '#ff4b4b' },
+                        { name: 'SQL', Icon: Database, color: '#a5b4fc' },
+                        { name: 'PostgreSQL', Icon: SiPostgresql, color: '#75add6' },
+                        { name: 'SQLAlchemy', Icon: SiSqlalchemy, color: '#e56d6d' },
+                        { name: 'Linux', Icon: SiLinux, color: '#f5ca48' },
+                      ].map(({ name, Icon, color }) => <span key={name} className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/50 px-3 py-1 text-xs font-medium text-slate-300"><Icon size={15} color={color} aria-hidden="true" />{name}</span>)}
+                    </div>
+                  </section>
+                  {/* Add future internship project cards here when their details are available. */}
+                  <div className="experience-reserved" aria-label="Space reserved for another project">
+                    <span aria-hidden="true">02</span><div><p>More project work</p><p>Space reserved for a future project.</p></div>
+                  </div>
+                  <p className="experience-support"><strong>IT operations &amp; support</strong> · Hardware and software troubleshooting, system maintenance, and network support.</p>
+                </div>
+              </article>
+              </li>
+              </ol>
+            </div>
           </div>
         </section>
 
@@ -914,11 +936,19 @@ export default function App() {
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-500"> impactful.</span>
               </motion.h2>
               <motion.p variants={fadeInUp} className="text-slate-400 max-w-xl mx-auto text-base">
-                Seeking a Full Stack internship starting <strong className="text-white">17 August 2026 - 29 January 2027</strong>. The fastest way to reach me is by email.
+                Interested in working together or discussing a project? The fastest way to reach me is by email.
               </motion.p>
             </motion.div>
 
             <div className="max-w-3xl mx-auto w-full space-y-5">
+
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button type="button" className="skill-chip" onClick={async () => {
+                  try { await navigator.clipboard.writeText(EMAIL_ADDRESS); setEmailCopyStatus('Email copied'); }
+                  catch { setEmailCopyStatus('Unable to copy. Please select the email address below.'); }
+                }}>Copy email address</button>
+                <span role="status" className="text-sm text-slate-300">{emailCopyStatus}</span>
+              </div>
 
               {/* Contact info */}
               <motion.div
@@ -937,7 +967,6 @@ export default function App() {
                     href={href ?? undefined}
                     target={href && !href.startsWith('mailto') ? '_blank' : undefined}
                     rel={href && !href.startsWith('mailto') ? 'noreferrer' : undefined}
-                    onClick={label === 'Email' ? openEmailClient : undefined}
                     className={`flex items-center p-4 bg-slate-900/40 border border-slate-800 rounded-xl transition-all group ${href ? 'hover:border-indigo-500/40 hover:bg-slate-900/70 cursor-pointer' : 'cursor-default'}`}
                   >
                     <div className="w-10 h-10 rounded-lg bg-indigo-500/15 flex items-center justify-center mr-4 flex-shrink-0 group-hover:bg-indigo-500/25 transition-colors">
@@ -955,7 +984,7 @@ export default function App() {
                     <Coffee size={16} className="text-indigo-400" />
                     <span className="text-sm font-bold text-white">Available for</span>
                   </div>
-                  <p className="text-xs text-slate-400 leading-relaxed">Internships · Freelance Projects · Open Source Collaboration</p>
+                  <p className="text-xs text-slate-400 leading-relaxed">Project discussions · Freelance projects · Open source collaboration</p>
                 </div>
               </motion.div>
 
@@ -963,7 +992,6 @@ export default function App() {
                 initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }} transition={{ duration: 0.6, delay: 0.08 }}
                 href={EMAIL_COMPOSE_URL}
-                onClick={openEmailClient}
                 className="w-full inline-flex items-center justify-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-4 rounded-xl font-bold text-sm transition-all shadow-lg shadow-indigo-500/20"
               >
                 <Mail size={18} />
@@ -980,7 +1008,7 @@ export default function App() {
               © {new Date().getFullYear()} Khew Yi Xun
             </div>
             <div className="flex items-center space-x-1 text-xs font-mono text-slate-600">
-              <span>Designed & Built with Copilot </span>
+              <span>Designed &amp; Built by Khew Yi Xun.</span>
               
             </div>
             <div className="flex items-center space-x-1.5 text-xs font-mono text-slate-600">

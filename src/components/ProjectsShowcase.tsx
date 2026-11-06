@@ -1,0 +1,187 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Image as ImageIcon, Pause, Play, X } from 'lucide-react';
+import type { ProjectItem } from '../App';
+import { SiFlutter, SiDart, SiFirebase, SiPython, SiStreamlit, SiPostgresql, SiDotnet, SiAndroid, SiJavascript, SiHtml5, SiPhp, SiMysql, SiLinux, SiDocker, SiSqlalchemy } from 'react-icons/si';
+import { FaJava, FaCss3Alt } from 'react-icons/fa';
+import { Database, Layers } from 'lucide-react';
+
+type ProjectMedia = { src: string; alt: string; kind: 'architecture' | 'screen' };
+type ShowcaseProject = { id: string; title: string; category: string; date: string; summary: string; tech: string[]; group: 'Mobile' | 'Web' | 'Systems' | 'Other'; featured: boolean; architectureImage?: string; media?: ProjectMedia; original?: ProjectItem };
+type Props = { projects: ProjectItem[]; invoiceRequest: number; smartPocketDetail: ReactNode; renderProjectDetail: (project: ProjectItem) => ReactNode };
+const base = import.meta.env.BASE_URL;
+const techIcons: Record<string, { icon: typeof SiFlutter; color: string }> = {
+  Flutter: { icon: SiFlutter, color: '#42b9ef' }, Dart: { icon: SiDart, color: '#49b7ec' }, Firebase: { icon: SiFirebase, color: '#ffca28' },
+  Provider: { icon: Layers, color: '#84bdf7' }, Python: { icon: SiPython, color: '#ffdb70' }, Streamlit: { icon: SiStreamlit, color: '#ff4b4b' },
+  PostgreSQL: { icon: SiPostgresql, color: '#75add6' }, SQLAlchemy: { icon: SiSqlalchemy, color: '#e56d6d' }, Java: { icon: FaJava, color: '#ed8b00' },
+  'Android Studio': { icon: SiAndroid, color: '#3ddc84' }, 'Firebase Auth': { icon: SiFirebase, color: '#ffca28' }, 'Cloud Firestore': { icon: SiFirebase, color: '#ffca28' },
+  'ASP.NET': { icon: SiDotnet, color: '#aa8aff' }, 'C#': { icon: SiDotnet, color: '#aa8aff' }, 'SQL Server': { icon: Database, color: '#e58080' }, JavaScript: { icon: SiJavascript, color: '#f7df1e' },
+  HTML: { icon: SiHtml5, color: '#e95d2a' }, CSS: { icon: FaCss3Alt, color: '#4d9de0' }, 'HTML/CSS': { icon: SiHtml5, color: '#e95d2a' }, PHP: { icon: SiPhp, color: '#a7afe9' }, MySQL: { icon: SiMysql, color: '#69b2d1' }, 'Web Forms': { icon: SiDotnet, color: '#aa8aff' }, Linux: { icon: SiLinux, color: '#f5ca48' }, Docker: { icon: SiDocker, color: '#2496ed' },
+};
+
+// Project media lives in public/project-media; Vite's base keeps GitHub Pages paths valid.
+const architectureImages: Record<string, string | undefined> = {
+  'smart-pocket': `${base}project-media/smart-pocket-architecture.png`,
+  'invoicegather': `${base}project-media/invoicegather-architecture.png`,
+  'cargo': `${base}project-media/cargo-architecture.png`,
+  'smart-water-filter-monitoring-app': `${base}project-media/water-filter-architecture.png`,
+};
+
+const invoiceGallery: ProjectMedia[] = [
+  { src: `${base}project-media/invoicegather-product-analysis.png`, alt: 'InvoiceGather product analysis dashboard with anonymised figures', kind: 'screen' },
+  { src: `${base}project-media/invoicegather-financial-summary.png`, alt: 'InvoiceGather financial and reconciliation summary with anonymised figures', kind: 'screen' },
+  { src: `${base}project-media/invoicegather-product-summary.png`, alt: 'InvoiceGather consolidated product summary with anonymised example products', kind: 'screen' },
+];
+
+function makeProjects(projects: ProjectItem[]): ShowcaseProject[] {
+  return [
+    { id: 'smart-pocket', title: 'Smart Pocket', category: 'Mobile App', date: 'Mar 2025 – Jun 2026', summary: 'Personal finance management with flexible Lazy and Detailed modes.', tech: ['Flutter', 'Dart', 'Firebase', 'Provider'], group: 'Mobile', featured: true, media: { src: `${base}project-media/smart-pocket-mode.jpg`, alt: 'Smart Pocket operating mode selection screen', kind: 'screen' } },
+    { id: 'invoicegather', title: 'InvoiceGather', category: 'System', date: '', summary: 'E-commerce operations and financial reconciliation platform.', tech: ['Python', 'Streamlit', 'PostgreSQL', 'SQLAlchemy', 'Linux', 'Docker'], group: 'Systems', featured: true },
+    ...projects.map((project): ShowcaseProject => ({
+      id: project.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, ''),
+      title: project.title, category: project.category, date: project.date, summary: project.desc,
+      tech: project.tech, group: project.category === 'Native Android App' || project.category === 'Mobile App' ? 'Mobile' : 'Web',
+      featured: project.title === 'Smart Water Filter Monitoring App' || project.title === 'CarGo',
+      media: project.title === 'CarGo' ? { src: `${base}cargo-screenshots/01-booking-page.png`, alt: 'CarGo booking interface', kind: 'screen' } : undefined,
+      original: project,
+    })),
+  ];
+}
+
+function ProjectCard({ project, onOpen }: { project: ShowcaseProject; onOpen: (project: ShowcaseProject, trigger: HTMLButtonElement) => void }) {
+  const architectureImage = architectureImages[project.id] ?? project.architectureImage;
+  const image = architectureImage ? { src: architectureImage, alt: `${project.title} system architecture`, kind: 'architecture' } : project.media;
+  return <article className="showcase-card group">
+    <div className="showcase-media">
+      {image ? <img src={image.src} alt={image.alt} loading="lazy" decoding="async" /> : <div className="showcase-placeholder"><ImageIcon aria-hidden="true" size={27} /><span>ARCHITECTURE COMING SOON</span></div>}
+      {image && <span className="showcase-media-label">{image.kind === 'architecture' ? 'SYSTEM ARCHITECTURE' : 'APPLICATION SCREEN'}</span>}
+    </div>
+    <div className="showcase-content">
+      <p className="showcase-meta">{project.category}{project.date && <> <span aria-hidden="true">·</span> {project.date}</>}</p>
+      <h3>{project.title}</h3><p className="showcase-summary">{project.summary}</p>
+      <p className="showcase-tech showcase-tech-icons">{project.tech.slice(0, 4).map(tech => { const brand = techIcons[tech]; const Icon = brand?.icon ?? Layers; return <span key={tech}><Icon size={16} color={brand?.color ?? '#a5b4fc'} aria-hidden="true" />{tech}</span>; })}</p>
+      <button type="button" className="showcase-link" aria-label={`View ${project.title} details`} onClick={(event) => onOpen(project, event.currentTarget)}>View Details <ArrowRight size={16} aria-hidden="true" /></button>
+    </div>
+  </article>;
+}
+
+export default function ProjectsShowcase({ projects, invoiceRequest, smartPocketDetail, renderProjectDetail }: Props) {
+  const items = makeProjects(projects);
+  const [view, setView] = useState<'closed' | 'collection' | 'detail'>('closed');
+  const [selectedId, setSelectedId] = useState('');
+  const [filter, setFilter] = useState('All');
+  const [homeFilter, setHomeFilter] = useState('All');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
+  const [focusPaused, setFocusPaused] = useState(false);
+  const [autoplayStopped, setAutoplayStopped] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const touchTimerRef = useRef<number | undefined>(undefined);
+  const imageDialogRef = useRef<HTMLDialogElement>(null);
+  const imageTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const [expandedImage, setExpandedImage] = useState<ProjectMedia | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const selected = items.find(item => item.id === selectedId);
+
+  useEffect(() => {
+    if (!invoiceRequest) return;
+    triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setSelectedId('invoicegather');
+    setView('detail');
+    if (dialogRef.current) dialogRef.current.scrollTop = 0;
+  }, [invoiceRequest]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (view !== 'closed' && !dialog.open) dialog.showModal();
+    if (view === 'closed' && dialog.open) dialog.close();
+  }, [view]);
+
+  useEffect(() => {
+    const dialog = imageDialogRef.current;
+    if (!dialog) return;
+    if (expandedImage && !dialog.open) dialog.showModal();
+    if (!expandedImage && dialog.open) dialog.close();
+  }, [expandedImage]);
+
+  const openImage = (media: ProjectMedia, trigger: HTMLButtonElement) => {
+    imageTriggerRef.current = trigger;
+    setExpandedImage(media);
+  };
+  const closeImage = () => {
+    setExpandedImage(null);
+    requestAnimationFrame(() => imageTriggerRef.current?.focus());
+  };
+
+  const openProject = (project: ShowcaseProject, trigger: HTMLButtonElement) => {
+    if (view === 'closed') triggerRef.current = trigger;
+    setSelectedId(project.id); setView('detail');
+    if (dialogRef.current) dialogRef.current.scrollTop = 0;
+  };
+  const close = () => { setView('closed'); requestAnimationFrame(() => triggerRef.current?.focus()); };
+  const filtered = filter === 'All' ? items : filter === 'Featured' ? items.filter(item => item.featured) : items.filter(item => item.group === filter);
+  const featured = items.filter(item => item.featured && (homeFilter === 'All' || item.group === homeFilter));
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduceMotion(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  useEffect(() => () => window.clearTimeout(touchTimerRef.current), []);
+  useEffect(() => {
+    if (carouselPaused || focusPaused || autoplayStopped || view !== 'closed' || featured.length < 2 || reduceMotion) return;
+    let frame = 0;
+    let previous: number | undefined;
+    let position: number | undefined;
+    const move = (time: number) => {
+      const carousel = carouselRef.current;
+      if (carousel && !document.hidden) {
+        const maxScroll = carousel.scrollWidth - carousel.clientWidth;
+        if (maxScroll > 1 && previous !== undefined) {
+          position = (position ?? carousel.scrollLeft) + Math.min(time - previous, 50) * 0.045;
+          if (position >= maxScroll) position = 0;
+          carousel.scrollLeft = position;
+        }
+        previous = time;
+      } else {
+        previous = undefined;
+        position = undefined;
+      }
+      frame = window.requestAnimationFrame(move);
+    };
+    frame = window.requestAnimationFrame(move);
+    return () => window.cancelAnimationFrame(frame);
+  }, [carouselPaused, focusPaused, autoplayStopped, view, featured.length, homeFilter, reduceMotion]);
+  const scrollCarousel = (direction: number) => {
+    const carousel = carouselRef.current;
+    const card = carousel?.querySelector<HTMLElement>('.showcase-slide');
+    if (carousel && card) carousel.scrollBy({ left: direction * (card.offsetWidth + 20), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+
+  return <>
+    <p className="showcase-intro">Selected systems and applications I have designed and built.</p>
+    <div className="showcase-toolbar"><div className="showcase-filters showcase-home-filters" role="group" aria-label="Filter featured projects">{['All', 'Mobile', 'Web', 'Systems'].map(value => <button type="button" key={value} aria-pressed={homeFilter === value} onClick={() => { setHomeFilter(value); setActiveIndex(0); if (carouselRef.current) carouselRef.current.scrollLeft = 0; }}>{value}</button>)}</div></div>
+    <div className={`showcase-wide-shell${featured.length === 1 ? ' showcase-single' : ''}`} onMouseEnter={() => setCarouselPaused(true)} onMouseLeave={() => setCarouselPaused(false)} onFocusCapture={() => setFocusPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocusPaused(false); }}>
+    <button type="button" className="showcase-edge-arrow showcase-edge-prev" aria-label="Scroll to previous projects" onClick={() => scrollCarousel(-1)}><ChevronLeft size={22} aria-hidden="true" /></button>
+    <div ref={carouselRef} className="showcase-carousel" aria-label="Featured projects" tabIndex={0} onTouchStart={() => { window.clearTimeout(touchTimerRef.current); setCarouselPaused(true); }} onTouchEnd={() => { touchTimerRef.current = window.setTimeout(() => setCarouselPaused(false), 4000); }} onTouchCancel={() => setCarouselPaused(false)} onScroll={(event) => { const el = event.currentTarget; const slide = el.querySelector<HTMLElement>('.showcase-slide'); if (slide) setActiveIndex(Math.min(featured.length - 1, Math.round(el.scrollLeft / (slide.offsetWidth + 20)))); }}>{featured.map(item => <div className="showcase-slide" key={item.id}><ProjectCard project={item} onOpen={openProject} /></div>)}</div>
+    <button type="button" className="showcase-edge-arrow showcase-edge-next" aria-label="Scroll to next projects" onClick={() => scrollCarousel(1)}><ChevronRight size={22} aria-hidden="true" /></button>
+    </div>
+    {featured.length > 1 && <div className="showcase-pagination"><div className="showcase-dots" aria-label={`Project ${Math.max(0, activeIndex) + 1} of ${featured.length}`}>{featured.map((item, index) => <span key={item.id} aria-hidden="true" className={index === activeIndex ? 'is-active' : ''} />)}</div>
+    {!reduceMotion && <button type="button" className="showcase-autoplay" aria-label={autoplayStopped ? 'Resume autoplay' : 'Pause autoplay'} title={autoplayStopped ? 'Resume autoplay' : 'Pause autoplay'} onClick={() => setAutoplayStopped(!autoplayStopped)}>{autoplayStopped ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}</button>}</div>}
+    <div className="text-center"><button type="button" className="showcase-all" onClick={(event) => { triggerRef.current = event.currentTarget; setFilter('All'); setView('collection'); }}>View All Projects <ArrowRight size={17} aria-hidden="true" /></button></div>
+
+    <dialog ref={dialogRef} className="showcase-dialog" aria-label={view === 'collection' ? 'All projects' : selected?.title ?? 'Project details'} onCancel={(event) => { event.preventDefault(); if (!document.querySelector('[role="dialog"][aria-modal="true"]')) close(); }} onClose={() => setView('closed')}>
+      <div className="showcase-dialog-bar"><button type="button" autoFocus onClick={view === 'detail' ? () => { setView('collection'); if (dialogRef.current) dialogRef.current.scrollTop = 0; } : close} className="showcase-back"><ArrowLeft size={18} aria-hidden="true" /> {view === 'detail' ? 'All Projects' : 'Back to portfolio'}</button><button type="button" aria-label="Close projects" className="showcase-close" onClick={close}><X size={21} /></button></div>
+      <div className="showcase-dialog-body">
+        {view === 'collection' && <><p className="showcase-meta">PORTFOLIO / COLLECTION</p><h2 className="showcase-dialog-title">All Projects.</h2><p className="mt-3 text-slate-400">Explore selected systems and earlier builds.</p><div className="collection-navigation" role="group" aria-label="Filter projects">{['All', 'Featured', 'Mobile', 'Web', 'Systems', 'Other'].map(value => { const count = value === 'All' ? items.length : value === 'Featured' ? items.filter(item => item.featured).length : items.filter(item => item.group === value).length; return count > 0 ? <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}<span aria-hidden="true">{count}</span><span className="sr-only">, {count} projects</span></button> : null; })}</div>{filtered.length ? <div className="grid grid-cols-1 gap-5 md:grid-cols-2">{filtered.map(item => <ProjectCard key={item.id} project={item} onOpen={openProject} />)}</div> : <p className="py-12 text-slate-400">No projects in this category yet.</p>}</>}
+        {view === 'detail' && selected && <><p className="showcase-meta">{selected.category}{selected.date && ` · ${selected.date}`}</p><h2 className="showcase-dialog-title">{selected.title}</h2><p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-300">{selected.summary}</p><p className="mt-4 text-sm text-indigo-300">{selected.tech.join(' · ')}</p>{(architectureImages[selected.id] ?? selected.architectureImage ?? selected.media?.src) && <button type="button" className="showcase-detail-media" aria-label={`Enlarge ${selected.title} ${architectureImages[selected.id] || selected.architectureImage ? 'architecture diagram' : 'project image'}`} onClick={(event) => openImage({ src: (architectureImages[selected.id] ?? selected.architectureImage ?? selected.media?.src)!, alt: architectureImages[selected.id] || selected.architectureImage ? `${selected.title} system architecture` : selected.media!.alt, kind: architectureImages[selected.id] || selected.architectureImage ? 'architecture' : 'screen' }, event.currentTarget)}><img src={architectureImages[selected.id] ?? selected.architectureImage ?? selected.media?.src} alt={architectureImages[selected.id] || selected.architectureImage ? `${selected.title} system architecture` : selected.media?.alt} /></button>}{selected.media && (architectureImages[selected.id] || selected.architectureImage) && <section className="mt-10"><h3 className="text-xl font-bold text-white">Application screen</h3><button type="button" className="showcase-detail-media" onClick={(event) => openImage(selected.media!, event.currentTarget)} aria-label={`Enlarge ${selected.title} application screen`}><img src={selected.media.src} alt={selected.media.alt} loading="lazy" /></button></section>}{selected.id === 'invoicegather' && <section className="mt-12"><h3 className="text-2xl font-bold text-white">Project gallery</h3><p className="mt-2 text-sm text-slate-400">Selected screens with anonymised example figures.</p><div className="project-gallery">{invoiceGallery.map((media) => <button type="button" key={media.src} onClick={(event) => openImage(media, event.currentTarget)} aria-label={`Enlarge ${media.alt}`}><img src={media.src} alt={media.alt} loading="lazy" decoding="async" /></button>)}</div></section>}<div className="mt-8">{selected.id === 'smart-pocket' ? smartPocketDetail : selected.original ? renderProjectDetail(selected.original) : null}</div></>}
+      </div>
+    </dialog>
+    <dialog ref={imageDialogRef} className="project-image-dialog" aria-label={expandedImage?.alt ?? 'Expanded project image'} onCancel={(event) => { event.preventDefault(); closeImage(); }} onClose={() => setExpandedImage(null)}>
+      <button type="button" className="project-image-close" onClick={closeImage} autoFocus aria-label="Close expanded image"><X size={22} /></button>
+      {expandedImage && <img src={expandedImage.src} alt={expandedImage.alt} />}
+    </dialog>
+  </>;
+}

@@ -1,14 +1,16 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { Award, ExternalLink, Github, Smartphone, Sparkles } from 'lucide-react';
+import { Award, Download, ExternalLink, Github, Globe, Smartphone, Sparkles } from 'lucide-react';
 
 type SmartPocketSpotlightProps = {
   linkedInUrl: string;
+  webAppUrl: string;
+  androidApkUrl: string;
 };
 
 const awards = ['Gold Award', 'Best of the Best Award'];
 const tech = ['Flutter', 'Dart', 'Firebase Firestore', 'Firebase Auth', 'Provider'];
 
-export default function SmartPocketSpotlight({ linkedInUrl }: SmartPocketSpotlightProps) {
+export default function SmartPocketSpotlight({ linkedInUrl, webAppUrl, androidApkUrl }: SmartPocketSpotlightProps) {
   const reduceMotion = useReducedMotion();
 
   return (
@@ -50,10 +52,27 @@ export default function SmartPocketSpotlight({ linkedInUrl }: SmartPocketSpotlig
 
           <div className="mt-7 flex flex-wrap gap-3">
             <a
-              href="https://github.com/yixun06/SMART-POCKET"
+              href={webAppUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+            >
+              <Globe size={16} /> Live Web App
+            </a>
+            <a
+              href={androidApkUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Download Smart Pocket Android APK, version 1.0.0+1"
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-5 py-3 text-sm font-bold text-emerald-200 transition hover:bg-emerald-400/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            >
+              <Download size={16} /> Download Android APK
+            </a>
+            <a
+              href="https://github.com/yixun06/SMART-POCKET"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-5 py-3 text-sm font-bold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
             >
               <Github size={16} /> Source Code
             </a>
