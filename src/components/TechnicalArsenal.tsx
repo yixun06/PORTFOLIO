@@ -36,7 +36,7 @@ export default function TechnicalArsenal() {
   const [paused, setPaused] = useState(false);
   return <div className={`tech-marquee-section ${paused ? 'is-paused' : ''}`}>
     <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
-      <p className="max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">Technologies I use across mobile, web, backend and data.</p>
+      <p className="max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">Technologies I use to build software systems, integrate data, automate workflows, and support deployment.</p>
       <button type="button" className="tech-motion-toggle" aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? 'Resume motion' : 'Pause motion'}</button>
     </div>
     <div className="sr-only">{rows.map(row => <div key={row.label}><h3>{row.label}</h3><ul>{row.items.map(item => <li key={item.name}>{item.name}</li>)}</ul></div>)}</div>
@@ -49,6 +49,6 @@ export default function TechnicalArsenal() {
         </div>
       </div>)}
     </div>
-    <div className="mt-7 text-sm leading-relaxed text-slate-400"><h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Core Capabilities</h3><p>Full-Stack Development · Software Architecture · MVVM · Business Automation · Agentic Development · Troubleshooting</p></div>
+    <div className="mt-7 text-sm leading-relaxed text-slate-400"><h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Core Capabilities</h3><p>Software Architecture · Full-Stack Development · Data Integration · Business Automation · AI-Assisted Engineering · Deployment &amp; Troubleshooting</p></div>
   </div>;
 }
