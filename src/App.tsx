@@ -527,20 +527,20 @@ export default function App() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500" />
                 </span>
-                <span>Software Development · Business Automation</span>
+                <span>Software Engineering · Automation</span>
               </motion.div>
 
               <motion.h1 variants={fadeInUp}
                 className="hero-title text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white leading-[1.05] tracking-tight mb-6"
               >
-                Full Stack<br className="hidden sm:block" />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-500"> Developer.</span>
+                Software<br className="hidden sm:block" />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-500"> Engineer.</span>
               </motion.h1>
 
               <motion.p variants={fadeInUp}
                 className="text-base md:text-lg text-slate-400 leading-relaxed max-w-lg mx-auto md:mx-0 mb-8"
               >
-                Hi, I'm <strong className="text-white font-bold">Khew Yi Xun</strong>. I build mobile, web and business automation systems — from product interfaces to data workflows and deployment.
+                Hi, I'm <strong className="text-white font-bold">Khew Yi Xun</strong>. I'm a Computer Science student building reliable software systems, automating business workflows, and exploring cybersecurity through hands-on engineering.
               </motion.p>
 
               <motion.div variants={fadeInUp}
