@@ -114,9 +114,6 @@ function ProjectCard({ project, idx, featured }: { project: ProjectItem; idx: nu
         transition={{ duration: 0.4 }}
       />
 
-      {project.title === 'CarGo' && (
-        <img src={`${BASE_URL}cargo-screenshots/01-booking-page.png`} alt="CarGo car booking page" loading="lazy" width={1895} height={948} className="aspect-video w-full object-cover object-top" />
-      )}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-6 py-4 text-xs text-slate-300">
         <span className="inline-flex items-center gap-2">{categoryIcons[project.category]} {project.category}</span>
         <span>{project.date}</span>

@@ -35,14 +35,14 @@ export default function JourneyGallery({ items }: JourneyGalleryProps) {
         <span className="text-xs font-medium text-slate-400">Select a photo to view it larger</span>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+      <div className="project-gallery">
         {items.map((item, index) => (
           <article key={item.image} className="min-w-0">
             <button
               type="button"
               onClick={(event) => { triggerRef.current = event.currentTarget; setSelectedItem(item); }}
               aria-label={`View larger photo: ${item.title}`}
-              className="group relative flex aspect-[4/5] w-full cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-slate-700/70 bg-slate-900/80 p-3 transition-colors hover:border-amber-400/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 sm:p-4"
+              className="project-media-frame rounded-2xl border border-slate-700/70"
             >
               <img
                 src={item.image}
@@ -52,7 +52,7 @@ export default function JourneyGallery({ items }: JourneyGalleryProps) {
                 draggable={false}
                 className="h-full w-full object-contain"
               />
-              <span className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-slate-950/80 text-white transition-colors group-hover:bg-amber-300 group-hover:text-slate-950" aria-hidden="true">
+              <span className="project-media-enlarge" aria-hidden="true">
                 <ArrowUpRight size={20} />
               </span>
             </button>

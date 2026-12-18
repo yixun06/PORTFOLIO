@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Image as ImageIcon, Pause, Play, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Image as ImageIcon, Maximize2, Pause, Play, X } from 'lucide-react';
 import { ProjectQuestions } from './ProjectQuestions';
 import type { ProjectItem } from '../App';
 import { SiFlutter, SiDart, SiFirebase, SiPython, SiStreamlit, SiPostgresql, SiDotnet, SiJavascript, SiHtml5, SiPhp, SiMysql, SiLinux, SiDocker, SiSqlalchemy, SiReact, SiFastapi, SiAndroidstudio } from 'react-icons/si';
@@ -31,21 +31,21 @@ const architectureImages: Record<string, string | undefined> = {
 };
 
 const invoiceGallery: ProjectMedia[] = [
-  { src: `${base}project-media/invoicegather-product-analysis.png`, alt: 'InvoiceGather product analysis dashboard with anonymised figures', kind: 'screen' },
-  { src: `${base}project-media/invoicegather-financial-summary.png`, alt: 'InvoiceGather financial and reconciliation summary with anonymised figures', kind: 'screen' },
-  { src: `${base}project-media/invoicegather-product-summary.png`, alt: 'InvoiceGather consolidated product summary with anonymised example products', kind: 'screen' },
+  { src: `${base}project-media/invoicegather-product-analysis.png`, alt: 'InvoiceGather product analysis dashboard with anonymised figures', caption: 'Product analysis', kind: 'screen' },
+  { src: `${base}project-media/invoicegather-financial-summary.png`, alt: 'InvoiceGather financial and reconciliation summary with anonymised figures', caption: 'Financial and reconciliation summary', kind: 'screen' },
+  { src: `${base}project-media/invoicegather-product-summary.png`, alt: 'InvoiceGather consolidated product summary with anonymised example products', caption: 'Consolidated product summary', kind: 'screen' },
 ];
 
 const healthPointsGallery: ProjectMedia[] = [
-  { src: `${base}project-media/health-points-import-receipt.webp`, alt: 'Sales import receipt confirming the three UAT voucher rows were archived', caption: '01. Sales import and audit trail', kind: 'screen' },
-  { src: `${base}project-media/health-points-redemption-ledger.webp?v=contributions`, alt: 'Staff Points Ledger showing a test redemption with member and bill details removed', caption: '02. Staff transaction verification', kind: 'screen' },
-  { src: `${base}project-media/health-points-member-history.webp?v=contributions`, alt: 'Member Health Point History showing the same test redemption and confirmed balance, with member ID removed', caption: '03. Member-facing points history', kind: 'screen' },
-  { src: `${base}project-media/health-points-sales-bill-traceability.webp`, alt: 'Redacted member view of a sales bill with item rows, points calculation and Posted status', caption: '04. Member sales bill and points traceability', kind: 'screen' },
+  { src: `${base}project-media/health-points-sales-bill-traceability.webp`, alt: 'Redacted member view of a sales bill with item rows, points calculation and Posted status', caption: '01. Member sales bill and points traceability', kind: 'screen' },
+  { src: `${base}project-media/health-points-member-history.webp?v=contributions`, alt: 'Member Health Point History showing the same test redemption and confirmed balance, with member ID removed', caption: '02. Member-facing points history', kind: 'screen' },
+  { src: `${base}project-media/health-points-import-receipt.webp`, alt: 'Sales import receipt confirming the three UAT voucher rows were archived', caption: '03. Sales import and audit trail', kind: 'screen' },
+  { src: `${base}project-media/health-points-redemption-ledger.webp?v=contributions`, alt: 'Staff Points Ledger showing a test redemption with member and bill details removed', caption: '04. Staff transaction verification', kind: 'screen' },
 ];
 
 function makeProjects(projects: ProjectItem[]): ShowcaseProject[] {
   return [
-    { id: 'smart-pocket', title: 'Smart Pocket', category: 'Mobile App', date: 'Mar 2025 – Jun 2026', summary: 'Personal finance management with flexible Lazy and Detailed modes.', tech: ['Flutter', 'Dart', 'Firebase', 'Provider'], group: 'Mobile', featured: true, media: { src: `${base}project-media/smart-pocket-mode.jpg`, alt: 'Smart Pocket operating mode selection screen', kind: 'screen' } },
+    { id: 'smart-pocket', title: 'Smart Pocket', category: 'Mobile App', date: 'Mar 2025 – Jun 2026', summary: 'Personal finance management with flexible Lazy and Detailed modes.', tech: ['Flutter', 'Dart', 'Firebase', 'Provider'], group: 'Mobile', featured: true, media: { src: `${base}project-media/smart-pocket-mode.jpg`, alt: 'Smart Pocket operating mode selection screen', caption: 'Choose a tracking mode', kind: 'screen' } },
     { id: 'invoicegather', title: 'InvoiceGather', category: 'System', date: '', summary: 'E-commerce operations and financial reconciliation platform.', tech: ['Python', 'Streamlit', 'PostgreSQL', 'SQLAlchemy', 'Linux', 'Docker'], group: 'Systems', featured: true },
     { id: 'health-points', title: 'Health Points System', category: 'System', date: '', summary: 'Replaced manual receipt-based points processing with automated POS accrual and a traceable bill-level points ledger.', tech: ['React', 'FastAPI', 'Python', 'PostgreSQL', 'Linux', 'Docker'], group: 'Systems', featured: true },
     ...projects.map((project): ShowcaseProject => ({
@@ -53,7 +53,7 @@ function makeProjects(projects: ProjectItem[]): ShowcaseProject[] {
       title: project.title, category: project.category, date: project.date, summary: project.desc,
       tech: project.tech, group: project.category === 'Native Android App' || project.category === 'Mobile App' ? 'Mobile' : 'Web',
       featured: project.title === 'Smart Water Filter Monitoring App' || project.title === 'CarGo',
-      media: project.title === 'CarGo' ? { src: `${base}cargo-screenshots/01-booking-page.png`, alt: 'CarGo booking interface', kind: 'screen' } : undefined,
+      media: project.title === 'CarGo' ? { src: `${base}cargo-screenshots/01-booking-page.png`, alt: 'CarGo booking interface', caption: 'CarGo booking interface', kind: 'screen' } : undefined,
       original: project,
     })),
   ];
@@ -91,6 +91,20 @@ function ProjectCard({ project, onOpen }: { project: ShowcaseProject; onOpen: (p
   </article>;
 }
 
+function ProjectMediaCard({ media, onOpen, architecture = false }: {
+  media: ProjectMedia;
+  onOpen: (media: ProjectMedia, button: HTMLButtonElement) => void;
+  architecture?: boolean;
+}) {
+  return <figure className={`project-media-card${architecture ? ' project-media-card--architecture' : ''}`}>
+    <button type="button" className="project-media-frame" onClick={event => onOpen(media, event.currentTarget)} aria-label={`Enlarge ${media.alt}`}>
+      <img src={media.src} alt={media.alt} loading="lazy" decoding="async" />
+      <span className="project-media-enlarge" aria-hidden="true"><Maximize2 size={16} /></span>
+    </button>
+    <figcaption className="project-media-caption">{media.caption ?? media.alt}</figcaption>
+  </figure>;
+}
+
 export default function ProjectsShowcase({ projects, smartPocketDetail, renderProjectDetail }: Props) {
   const items = makeProjects(projects);
   const [view, setView] = useState<'closed' | 'collection' | 'detail'>('closed');
@@ -111,7 +125,10 @@ export default function ProjectsShowcase({ projects, smartPocketDetail, renderPr
   const triggerRef = useRef<HTMLElement | null>(null);
   const selected = items.find(item => item.id === selectedId);
 
-  const gallery = selected?.id === 'health-points' ? healthPointsGallery : selected?.id === 'invoicegather' ? invoiceGallery : null;
+  const architecture = selected && (architectureImages[selected.id] ?? selected.architectureImage);
+  const gallery: ProjectMedia[] = selected?.id === 'health-points'
+    ? healthPointsGallery : selected?.id === 'invoicegather'
+    ? invoiceGallery : selected?.media ? [selected.media] : [];
 
   const projectIds = items.map(item => item.id).join(',');
   const previousHash = useRef('#projects');
@@ -232,12 +249,39 @@ export default function ProjectsShowcase({ projects, smartPocketDetail, renderPr
       <div className="showcase-dialog-bar"><button type="button" autoFocus onClick={view === 'detail' ? () => { clearProjectHash(); setView('collection'); if (dialogRef.current) dialogRef.current.scrollTop = 0; } : close} className="showcase-back"><ArrowLeft size={18} aria-hidden="true" /> {view === 'detail' ? 'All Projects' : 'Back to portfolio'}</button><button type="button" aria-label="Close projects" className="showcase-close" onClick={close}><X size={21} /></button></div>
       <div className="showcase-dialog-body">
         {view === 'collection' && <><p className="showcase-meta">PORTFOLIO / COLLECTION</p><h2 className="showcase-dialog-title">All Projects.</h2><p className="mt-3 text-slate-400">Explore selected systems and earlier builds.</p><div className="collection-navigation" role="group" aria-label="Filter projects">{['All', 'Featured', 'Mobile', 'Web', 'Systems', 'Other'].map(value => { const count = value === 'All' ? items.length : value === 'Featured' ? items.filter(item => item.featured).length : items.filter(item => item.group === value).length; return count > 0 ? <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}<span aria-hidden="true">{count}</span><span className="sr-only">, {count} projects</span></button> : null; })}</div>{filtered.length ? <div className="grid grid-cols-1 gap-5 md:grid-cols-2">{filtered.map(item => <ProjectCard key={item.id} project={item} onOpen={openProject} />)}</div> : <p className="py-12 text-slate-400">No projects in this category yet.</p>}</>}
-        {view === 'detail' && selected && <><p className="showcase-meta">{selected.category}{selected.date && ` · ${selected.date}`}</p><h2 className="showcase-dialog-title">{selected.title}</h2><p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-300">{selected.summary}</p><ProjectTechnologies technologies={selected.tech} /><ProjectQuestions key={selected.id} id={selected.id} />{(architectureImages[selected.id] ?? selected.architectureImage ?? selected.media?.src) && <button type="button" className="showcase-detail-media" aria-label={`Enlarge ${selected.title} ${architectureImages[selected.id] || selected.architectureImage ? 'architecture diagram' : 'project image'}`} onClick={(event) => openImage({ src: (architectureImages[selected.id] ?? selected.architectureImage ?? selected.media?.src)!, alt: architectureImages[selected.id] || selected.architectureImage ? `${selected.title} system architecture` : selected.media!.alt, kind: architectureImages[selected.id] || selected.architectureImage ? 'architecture' : 'screen' }, event.currentTarget)}><img src={architectureImages[selected.id] ?? selected.architectureImage ?? selected.media?.src} alt={architectureImages[selected.id] || selected.architectureImage ? `${selected.title} system architecture` : selected.media?.alt} /></button>}{selected.media && (architectureImages[selected.id] || selected.architectureImage) && <section className="mt-10"><h3 className="text-xl font-bold text-white">Application screen</h3><button type="button" className="showcase-detail-media" onClick={(event) => openImage(selected.media!, event.currentTarget)} aria-label={`Enlarge ${selected.title} application screen`}><img src={selected.media.src} alt={selected.media.alt} loading="lazy" /></button></section>}{gallery && <section className="mt-12"><h3 className="text-2xl font-bold text-white">Project gallery</h3><p className="mt-2 text-sm text-slate-400">{selected.id === 'health-points' ? 'UAT walkthrough: the import audit trail and the matching test transaction in staff and member views. The sales bill view also shows how a member can trace posted points to a purchase. Sensitive details and values are hidden.' : 'Selected screens with anonymised example figures.'}</p><div className={selected.id === 'health-points' ? 'project-gallery hp-project-gallery' : 'project-gallery'}>{gallery.map((media) => { const button = <button type="button" key={media.src} className={media.caption ? "w-full" : undefined} onClick={(event) => openImage(media, event.currentTarget)} aria-label={`Enlarge ${media.alt}`}><img src={media.src} alt={media.alt} loading="lazy" decoding="async" /></button>; return media.caption ? <figure key={media.src}>{button}<figcaption className="mt-2 text-sm font-medium text-slate-300">{media.caption}</figcaption></figure> : button; })}</div></section>}<div className="mt-8">{selected.id === 'smart-pocket' ? smartPocketDetail : selected.original ? renderProjectDetail(selected.original) : null}</div></>}
+        {view === 'detail' && selected && <>
+          <p className="showcase-meta">{selected.category}{selected.date && ` · ${selected.date}`}</p>
+          <h2 className="showcase-dialog-title">{selected.title}</h2>
+          <p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-300">{selected.summary}</p>
+          <ProjectTechnologies technologies={selected.tech} />
+          <ProjectQuestions key={selected.id} id={selected.id} />
+          {architecture && <section className="project-media-section" aria-labelledby="project-architecture-title">
+            <h3 id="project-architecture-title">System architecture</h3>
+            <ProjectMediaCard
+              media={{ src: architecture, alt: `${selected.title} system architecture`, caption: 'Architecture overview', kind: 'architecture' }}
+              onOpen={openImage}
+              architecture
+            />
+          </section>}
+          {gallery.length > 0 && <section className="project-media-section" aria-labelledby="project-gallery-title">
+            <h3 id="project-gallery-title">Project gallery</h3>
+            {selected.id === 'health-points' && <p className="project-media-intro">Test-environment screens show the sales import, staff verification and member views. Sensitive details are hidden.</p>}
+            {selected.id === 'invoicegather' && <p className="project-media-intro">Selected screens with anonymised example figures.</p>}
+            <p className="project-media-hint">Select an image to enlarge it.</p>
+            <div className="project-gallery">{gallery.map(media => <ProjectMediaCard key={media.src} media={media} onOpen={openImage} />)}</div>
+          </section>}
+          {(selected.id === 'smart-pocket' || selected.original) && <div className="mt-8">
+            {selected.id === 'smart-pocket' ? smartPocketDetail : selected.original && renderProjectDetail(selected.original)}
+          </div>}
+        </>}
       </div>
     </dialog>
     <dialog ref={imageDialogRef} className="project-image-dialog" aria-label={expandedImage?.alt ?? 'Expanded project image'} onCancel={(event) => { event.preventDefault(); closeImage(); }} onClose={() => setExpandedImage(null)}>
       <button type="button" className="project-image-close" onClick={closeImage} autoFocus aria-label="Close expanded image"><X size={22} /></button>
-      {expandedImage && <img src={expandedImage.src} alt={expandedImage.alt} />}
+      {expandedImage && <div className="project-image-content">
+        <img src={expandedImage.src} alt={expandedImage.alt} />
+        <a className="project-image-original" href={expandedImage.src} target="_blank" rel="noopener noreferrer">Open full-size image <span className="sr-only">(new tab)</span></a>
+      </div>}
     </dialog>
   </>;
 }
