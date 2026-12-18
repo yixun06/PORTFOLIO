@@ -22,7 +22,7 @@ const techIcons: Record<string, { icon: typeof SiFlutter; color: string }> = {
 const architectureImages: Record<string, string | undefined> = {
   'smart-pocket': `${base}project-media/smart-pocket-architecture.png`,
   'invoicegather': `${base}project-media/invoicegather-architecture.png`,
-  'health-points': `${base}project-media/health-points-architecture.webp?v=contributions`,
+  'health-points': `${base}project-media/health-points-architecture.webp?v=selected-diagram`,
   'cargo': `${base}project-media/cargo-architecture.png`,
   'smart-water-filter-monitoring-app': `${base}project-media/water-filter-architecture.png`,
 };
@@ -194,7 +194,7 @@ export default function ProjectsShowcase({ projects, projectRequest, smartPocket
             <li>Integrated the ledger with the member-facing history and verified matching staff and member views in UAT.</li>
             <li>Deployed the internal system on Linux with Docker, set up encrypted offsite backups and verified recovery in an isolated database.</li>
           </ul>
-        </section>}{gallery && <section className="mt-12"><h3 className="text-2xl font-bold text-white">Project gallery</h3><p className="mt-2 text-sm text-slate-400">{selected.id === 'health-points' ? 'UAT walkthrough: the import audit trail and the matching test transaction in staff and member views. Identifiers and point amounts are hidden.' : 'Selected screens with anonymised example figures.'}</p><div className="project-gallery">{gallery.map((media) => { const button = <button type="button" key={media.src} className={media.caption ? "w-full" : undefined} onClick={(event) => openImage(media, event.currentTarget)} aria-label={`Enlarge ${media.alt}`}><img src={media.src} alt={media.alt} loading="lazy" decoding="async" /></button>; return media.caption ? <figure key={media.src}>{button}<figcaption className="mt-2 text-sm font-medium text-slate-300">{media.caption}</figcaption></figure> : button; })}</div></section>}<div className="mt-8">{selected.id === 'smart-pocket' ? smartPocketDetail : selected.original ? renderProjectDetail(selected.original) : null}</div></>}
+        </section>}{gallery && <section className="mt-12"><h3 className="text-2xl font-bold text-white">Project gallery</h3><p className="mt-2 text-sm text-slate-400">{selected.id === 'health-points' ? 'UAT walkthrough: the import audit trail and the matching test transaction in staff and member views. Identifiers and point amounts are hidden.' : 'Selected screens with anonymised example figures.'}</p><div className={selected.id === 'health-points' ? 'project-gallery hp-project-gallery' : 'project-gallery'}>{gallery.map((media) => { const button = <button type="button" key={media.src} className={media.caption ? "w-full" : undefined} onClick={(event) => openImage(media, event.currentTarget)} aria-label={`Enlarge ${media.alt}`}><img src={media.src} alt={media.alt} loading="lazy" decoding="async" /></button>; return media.caption ? <figure key={media.src}>{button}<figcaption className="mt-2 text-sm font-medium text-slate-300">{media.caption}</figcaption></figure> : button; })}</div></section>}<div className="mt-8">{selected.id === 'smart-pocket' ? smartPocketDetail : selected.original ? renderProjectDetail(selected.original) : null}</div></>}
       </div>
     </dialog>
     <dialog ref={imageDialogRef} className="project-image-dialog" aria-label={expandedImage?.alt ?? 'Expanded project image'} onCancel={(event) => { event.preventDefault(); closeImage(); }} onClose={() => setExpandedImage(null)}>
