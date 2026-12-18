@@ -400,7 +400,7 @@ export default function App() {
 
 
       {/* ── NAV ─────────────────────────────────────────── */}
-      <nav aria-label="Main navigation" className={`floating-nav fixed top-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-5xl -translate-x-1/2 rounded-2xl border border-white/15 bg-slate-900/90 shadow-2xl shadow-black/40 backdrop-blur-xl transition-colors duration-300 ${scrolled ? 'border-indigo-400/25' : ''}`}>
+      <nav aria-label="Main navigation" className={`floating-nav fixed top-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-5xl -translate-x-1/2 ${scrolled ? 'floating-nav-scrolled' : ''}`}>
         <div className="relative z-10 mx-auto flex min-h-[64px] items-center justify-between gap-3 px-3 sm:px-4">
           <motion.a
             href="#home"
@@ -413,7 +413,7 @@ export default function App() {
           </motion.a>
 
           {/* Desktop nav */}
-          <div className="hidden lg:flex items-center space-x-1">
+          <div className="nav-segments hidden lg:flex items-center gap-0.5">
             {navItems.map(item => {
               const id = item.toLowerCase();
               const isActive = activeSection === id;
@@ -422,18 +422,17 @@ export default function App() {
                   key={item}
                   href={`#${id}`}
                   aria-current={isActive ? "location" : undefined}
-                  className={`nav-link relative inline-flex min-h-11 items-center px-3 lg:px-4 rounded-xl text-xs font-semibold uppercase tracking-widest transition-all duration-200
-                    ${isActive
-                      ? 'text-white bg-indigo-500/15 border border-indigo-500/30'
-                      : 'text-slate-300 hover:text-white hover:bg-white/10'}`}
+                  className="nav-link relative inline-flex min-h-11 items-center px-3 lg:px-4 text-xs font-semibold uppercase"
                 >
-                  {item}
                   {isActive && (
-                    <motion.div
-                      layoutId="nav-active"
-                      className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-indigo-400"
+                    <motion.span
+                      aria-hidden="true"
+                      layoutId={reduceMotion ? undefined : 'nav-active-glass'}
+                      transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 }}
+                      className="nav-active-glass"
                     />
                   )}
+                  <span className="relative z-10">{item}</span>
                 </a>
               );
             })}
@@ -443,14 +442,14 @@ export default function App() {
             <motion.button
               whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
               onClick={() => scrollTo('contact')}
-              className="nav-contact hidden lg:flex min-h-11 items-center space-x-2 text-white px-5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all"
+              className="nav-contact hidden lg:flex min-h-11 items-center space-x-2 text-white px-5 text-xs font-bold uppercase tracking-wider transition-colors"
             >
               <span>Hire Me</span>
               <ArrowRight size={14} />
             </motion.button>
 
             <button
-              className="lg:hidden z-50 flex h-11 w-11 items-center justify-center text-white hover:bg-slate-800 rounded-xl transition-colors"
+              className="nav-menu-toggle lg:hidden z-50 flex h-11 w-11 items-center justify-center text-white transition-colors"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
