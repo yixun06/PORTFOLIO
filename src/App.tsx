@@ -218,7 +218,7 @@ export default function App() {
   const [profileImageError, setProfileImageError] = useState(false);
   const [portraitPrankPhase, setPortraitPrankPhase] = useState<'ready' | 'not-found' | 'prank'>('ready');
   const [portraitDragging, setPortraitDragging] = useState(false);
-  const [invoiceRequest, setInvoiceRequest] = useState(0);
+  const [projectRequest, setProjectRequest] = useState<{ id: string } | null>(null);
   const portraitDragX = useMotionValue(0);
   const portraitTilt = useTransform(portraitDragX, [-42, 190], [-7, 11]);
 
@@ -764,7 +764,7 @@ export default function App() {
 
             <ProjectsShowcase
               projects={projects}
-              invoiceRequest={invoiceRequest}
+              projectRequest={projectRequest}
               smartPocketDetail={<><SmartPocketSpotlight linkedInUrl={SMART_POCKET_LINKEDIN_POST} webAppUrl={SMART_POCKET_WEB_APP} androidApkUrl={SMART_POCKET_APK} /><JourneyGallery items={smartPocketJourney} /></>}
               renderProjectDetail={(project) => <ProjectCard project={project} idx={0} featured={false} />}
             />
@@ -885,7 +885,7 @@ export default function App() {
                   <section className="experience-project" aria-labelledby="experience-invoicegather">
                     <div className="experience-project-heading">
                       <div><p className="experience-eyebrow">Featured work</p><h4 id="experience-invoicegather">InvoiceGather</h4></div>
-                      <a href="#projects" onClick={() => setInvoiceRequest(request => request + 1)} className="experience-project-link">View project <ArrowRight size={16} aria-hidden="true" /></a>
+                      <a href="#projects" onClick={() => setProjectRequest({ id: 'invoicegather' })} className="experience-project-link">View project <ArrowRight size={16} aria-hidden="true" /></a>
                     </div>
                     <p className="experience-summary">Independently designed, developed, and deployed a full-stack system that streamlines e-commerce operations and financial review.</p>
                     <ul className="experience-points">
@@ -904,10 +904,18 @@ export default function App() {
                       ].map(({ name, Icon, color }) => <span key={name} className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/50 px-3 py-1 text-xs font-medium text-slate-300"><Icon size={15} color={color} aria-hidden="true" />{name}</span>)}
                     </div>
                   </section>
-                  {/* Add future internship project cards here when their details are available. */}
-                  <div className="experience-reserved" aria-label="Space reserved for another project">
-                    <span aria-hidden="true">02</span><div><p>More project work</p><p>Space reserved for a future project.</p></div>
-                  </div>
+                  <section className="experience-project" aria-labelledby="experience-health-points">
+                    <div className="experience-project-heading">
+                      <div><p className="experience-eyebrow">Featured work</p><h4 id="experience-health-points">Health Points System</h4></div>
+                      <a href="#projects" onClick={() => setProjectRequest({ id: 'health-points' })} className="experience-project-link">View project <ArrowRight size={16} aria-hidden="true" /></a>
+                    </div>
+                    <p className="experience-summary">Built and deployed the internal retail loyalty workflow, from importing sales to recording points in a central ledger.</p>
+                    <ul className="experience-points">
+                      <li>Automated member and sales processing, with validation, duplicate prevention and an exception review workflow.</li>
+                      <li>Verified in UAT that a store redemption appeared in both staff and member views.</li>
+                      <li>Configured encrypted offsite database backups and verified recovery through an isolated restore drill.</li>
+                    </ul>
+                  </section>
                   <p className="experience-support"><strong>IT operations &amp; support</strong> · Hardware and software troubleshooting, system maintenance, and network support.</p>
                 </div>
               </article>
