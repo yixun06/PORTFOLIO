@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Image as ImageIcon, Pause, Play, X } from 'lucide-react';
 import type { ProjectItem } from '../App';
-import { SiFlutter, SiDart, SiFirebase, SiPython, SiStreamlit, SiPostgresql, SiDotnet, SiAndroid, SiJavascript, SiHtml5, SiPhp, SiMysql, SiLinux, SiDocker, SiSqlalchemy } from 'react-icons/si';
+import { SiFlutter, SiDart, SiFirebase, SiPython, SiStreamlit, SiPostgresql, SiDotnet, SiJavascript, SiHtml5, SiPhp, SiMysql, SiLinux, SiDocker, SiSqlalchemy, SiReact, SiFastapi, SiAndroidstudio } from 'react-icons/si';
 import { FaJava, FaCss3Alt } from 'react-icons/fa';
-import { Database, Layers } from 'lucide-react';
+import { CodeXml, Database, Layers, MapPin } from 'lucide-react';
 
 type ProjectMedia = { src: string; alt: string; caption?: string; kind: 'architecture' | 'screen' };
 type ShowcaseProject = { id: string; title: string; category: string; date: string; summary: string; tech: string[]; group: 'Mobile' | 'Web' | 'Systems' | 'Other'; featured: boolean; architectureImage?: string; media?: ProjectMedia; original?: ProjectItem };
 type Props = { projects: ProjectItem[]; projectRequest: { id: string } | null; smartPocketDetail: ReactNode; renderProjectDetail: (project: ProjectItem) => ReactNode };
 const base = import.meta.env.BASE_URL;
 const techIcons: Record<string, { icon: typeof SiFlutter; color: string }> = {
+  React: { icon: SiReact, color: '#61dafb' }, FastAPI: { icon: SiFastapi, color: '#2dd4bf' },
+  'XML UI': { icon: CodeXml, color: '#c4b5fd' }, GPS: { icon: MapPin, color: '#fbbf24' },
   Flutter: { icon: SiFlutter, color: '#42b9ef' }, Dart: { icon: SiDart, color: '#49b7ec' }, Firebase: { icon: SiFirebase, color: '#ffca28' },
   Provider: { icon: Layers, color: '#84bdf7' }, Python: { icon: SiPython, color: '#ffdb70' }, Streamlit: { icon: SiStreamlit, color: '#ff4b4b' },
   PostgreSQL: { icon: SiPostgresql, color: '#75add6' }, SQLAlchemy: { icon: SiSqlalchemy, color: '#e56d6d' }, Java: { icon: FaJava, color: '#ed8b00' },
-  'Android Studio': { icon: SiAndroid, color: '#3ddc84' }, 'Firebase Auth': { icon: SiFirebase, color: '#ffca28' }, 'Cloud Firestore': { icon: SiFirebase, color: '#ffca28' },
+  'Android Studio': { icon: SiAndroidstudio, color: '#3ddc84' }, 'Firebase Auth': { icon: SiFirebase, color: '#ffca28' }, 'Cloud Firestore': { icon: SiFirebase, color: '#ffca28' },
   'ASP.NET': { icon: SiDotnet, color: '#aa8aff' }, 'C#': { icon: SiDotnet, color: '#aa8aff' }, 'SQL Server': { icon: Database, color: '#e58080' }, JavaScript: { icon: SiJavascript, color: '#f7df1e' },
   HTML: { icon: SiHtml5, color: '#e95d2a' }, CSS: { icon: FaCss3Alt, color: '#4d9de0' }, 'HTML/CSS': { icon: SiHtml5, color: '#e95d2a' }, PHP: { icon: SiPhp, color: '#a7afe9' }, MySQL: { icon: SiMysql, color: '#69b2d1' }, 'Web Forms': { icon: SiDotnet, color: '#aa8aff' }, Linux: { icon: SiLinux, color: '#f5ca48' }, Docker: { icon: SiDocker, color: '#2496ed' },
 };
@@ -55,6 +57,21 @@ function makeProjects(projects: ProjectItem[]): ShowcaseProject[] {
   ];
 }
 
+function TechnologyIcon({ name }: { name: string }) {
+  const brand = techIcons[name];
+  const Icon = brand?.icon ?? Layers;
+  return <Icon size={16} color={brand?.color ?? '#a5b4fc'} className="shrink-0" aria-hidden="true" />;
+}
+
+function ProjectTechnologies({ technologies }: { technologies: string[] }) {
+  if (!technologies.length) return null;
+  return <ul className="mt-5 flex flex-wrap gap-2" aria-label="Technology stack">
+    {technologies.map(name => <li className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-800/50 px-3 py-1.5 text-sm font-medium text-slate-200" key={name}>
+      <TechnologyIcon name={name} />{name}
+    </li>)}
+  </ul>;
+}
+
 function ProjectCard({ project, onOpen }: { project: ShowcaseProject; onOpen: (project: ShowcaseProject, trigger: HTMLButtonElement) => void }) {
   const architectureImage = architectureImages[project.id] ?? project.architectureImage;
   const image = architectureImage ? { src: architectureImage, alt: `${project.title} system architecture`, kind: 'architecture' } : project.media;
@@ -66,7 +83,7 @@ function ProjectCard({ project, onOpen }: { project: ShowcaseProject; onOpen: (p
     <div className="showcase-content">
       <p className="showcase-meta">{project.category}{project.date && <> <span aria-hidden="true">·</span> {project.date}</>}</p>
       <h3>{project.title}</h3><p className="showcase-summary">{project.summary}</p>
-      <p className="showcase-tech showcase-tech-icons">{project.tech.slice(0, 4).map(tech => { const brand = techIcons[tech]; const Icon = brand?.icon ?? Layers; return <span key={tech}><Icon size={16} color={brand?.color ?? '#a5b4fc'} aria-hidden="true" />{tech}</span>; })}</p>
+      <p className="showcase-tech showcase-tech-icons">{project.tech.slice(0, 4).map(tech => <span key={tech}><TechnologyIcon name={tech} />{tech}</span>)}</p>
       <button type="button" className="showcase-link" aria-label={`View ${project.title} details`} onClick={(event) => onOpen(project, event.currentTarget)}>View Details <ArrowRight size={16} aria-hidden="true" /></button>
     </div>
   </article>;
@@ -186,7 +203,7 @@ export default function ProjectsShowcase({ projects, projectRequest, smartPocket
       <div className="showcase-dialog-bar"><button type="button" autoFocus onClick={view === 'detail' ? () => { setView('collection'); if (dialogRef.current) dialogRef.current.scrollTop = 0; } : close} className="showcase-back"><ArrowLeft size={18} aria-hidden="true" /> {view === 'detail' ? 'All Projects' : 'Back to portfolio'}</button><button type="button" aria-label="Close projects" className="showcase-close" onClick={close}><X size={21} /></button></div>
       <div className="showcase-dialog-body">
         {view === 'collection' && <><p className="showcase-meta">PORTFOLIO / COLLECTION</p><h2 className="showcase-dialog-title">All Projects.</h2><p className="mt-3 text-slate-400">Explore selected systems and earlier builds.</p><div className="collection-navigation" role="group" aria-label="Filter projects">{['All', 'Featured', 'Mobile', 'Web', 'Systems', 'Other'].map(value => { const count = value === 'All' ? items.length : value === 'Featured' ? items.filter(item => item.featured).length : items.filter(item => item.group === value).length; return count > 0 ? <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{value}<span aria-hidden="true">{count}</span><span className="sr-only">, {count} projects</span></button> : null; })}</div>{filtered.length ? <div className="grid grid-cols-1 gap-5 md:grid-cols-2">{filtered.map(item => <ProjectCard key={item.id} project={item} onOpen={openProject} />)}</div> : <p className="py-12 text-slate-400">No projects in this category yet.</p>}</>}
-        {view === 'detail' && selected && <><p className="showcase-meta">{selected.category}{selected.date && ` · ${selected.date}`}</p><h2 className="showcase-dialog-title">{selected.title}</h2><p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-300">{selected.summary}</p><p className="mt-4 text-sm text-indigo-300">{selected.tech.join(' · ')}</p>{(architectureImages[selected.id] ?? selected.architectureImage ?? selected.media?.src) && <button type="button" className="showcase-detail-media" aria-label={`Enlarge ${selected.title} ${architectureImages[selected.id] || selected.architectureImage ? 'architecture diagram' : 'project image'}`} onClick={(event) => openImage({ src: (architectureImages[selected.id] ?? selected.architectureImage ?? selected.media?.src)!, alt: architectureImages[selected.id] || selected.architectureImage ? `${selected.title} system architecture` : selected.media!.alt, kind: architectureImages[selected.id] || selected.architectureImage ? 'architecture' : 'screen' }, event.currentTarget)}><img src={architectureImages[selected.id] ?? selected.architectureImage ?? selected.media?.src} alt={architectureImages[selected.id] || selected.architectureImage ? `${selected.title} system architecture` : selected.media?.alt} /></button>}{selected.media && (architectureImages[selected.id] || selected.architectureImage) && <section className="mt-10"><h3 className="text-xl font-bold text-white">Application screen</h3><button type="button" className="showcase-detail-media" onClick={(event) => openImage(selected.media!, event.currentTarget)} aria-label={`Enlarge ${selected.title} application screen`}><img src={selected.media.src} alt={selected.media.alt} loading="lazy" /></button></section>}{selected.id === 'health-points' && <section className="mt-10 max-w-3xl" aria-labelledby="hp-contribution-title">
+        {view === 'detail' && selected && <><p className="showcase-meta">{selected.category}{selected.date && ` · ${selected.date}`}</p><h2 className="showcase-dialog-title">{selected.title}</h2><p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-300">{selected.summary}</p><ProjectTechnologies technologies={selected.tech} />{(architectureImages[selected.id] ?? selected.architectureImage ?? selected.media?.src) && <button type="button" className="showcase-detail-media" aria-label={`Enlarge ${selected.title} ${architectureImages[selected.id] || selected.architectureImage ? 'architecture diagram' : 'project image'}`} onClick={(event) => openImage({ src: (architectureImages[selected.id] ?? selected.architectureImage ?? selected.media?.src)!, alt: architectureImages[selected.id] || selected.architectureImage ? `${selected.title} system architecture` : selected.media!.alt, kind: architectureImages[selected.id] || selected.architectureImage ? 'architecture' : 'screen' }, event.currentTarget)}><img src={architectureImages[selected.id] ?? selected.architectureImage ?? selected.media?.src} alt={architectureImages[selected.id] || selected.architectureImage ? `${selected.title} system architecture` : selected.media?.alt} /></button>}{selected.media && (architectureImages[selected.id] || selected.architectureImage) && <section className="mt-10"><h3 className="text-xl font-bold text-white">Application screen</h3><button type="button" className="showcase-detail-media" onClick={(event) => openImage(selected.media!, event.currentTarget)} aria-label={`Enlarge ${selected.title} application screen`}><img src={selected.media.src} alt={selected.media.alt} loading="lazy" /></button></section>}{selected.id === 'health-points' && <section className="mt-10 max-w-3xl" aria-labelledby="hp-contribution-title">
           <h3 id="hp-contribution-title" className="text-2xl font-bold text-white">My contributions</h3>
           <ul className="mt-4 list-disc space-y-3 pl-5 text-slate-300">
             <li>Designed the application and PostgreSQL data model, including a central ledger with traceable point movements.</li>
