@@ -912,7 +912,7 @@ export default function App() {
                     <p className="experience-summary">Built and deployed the internal retail loyalty workflow, from importing sales to recording points in a central ledger.</p>
                     <ul className="experience-points">
                       <li>Automated member and sales processing, with validation, duplicate prevention and an exception review workflow.</li>
-                      <li>Verified in UAT that a store redemption appeared in both staff and member views.</li>
+                      <li>Integrated the staff ledger with member-facing transaction history and verified the matching views in UAT.</li>
                       <li>Configured encrypted offsite database backups and verified recovery through an isolated restore drill.</li>
                     </ul>
                   </section>
