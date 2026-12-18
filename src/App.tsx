@@ -27,7 +27,7 @@ import type { JourneyItem } from './components/JourneyLightbox';
 import SmartPocketSpotlight from './components/SmartPocketSpotlight';
 import ProjectsShowcase from './components/ProjectsShowcase';
 import TechnicalArsenal from './components/TechnicalArsenal';
-import { SiPython, SiStreamlit, SiPostgresql, SiSqlalchemy, SiLinux } from 'react-icons/si';
+import { SiPython, SiStreamlit, SiPostgresql, SiSqlalchemy, SiLinux, SiReact, SiFastapi, SiDocker } from 'react-icons/si';
 
 // Base URL for GitHub Pages subdirectory deployment
 const BASE_URL = '/PORTFOLIO/';
@@ -915,6 +915,16 @@ export default function App() {
                       <li>Integrated the staff ledger with member-facing transaction history and verified the matching views in UAT.</li>
                       <li>Configured encrypted offsite database backups and verified recovery through an isolated restore drill.</li>
                     </ul>
+                    <div className="experience-technologies" aria-label="Health Points System technologies">
+                      {[
+                        { name: 'React', Icon: SiReact, color: '#61dafb' },
+                        { name: 'FastAPI', Icon: SiFastapi, color: '#2dd4bf' },
+                        { name: 'Python', Icon: SiPython, color: '#ffdb70' },
+                        { name: 'PostgreSQL', Icon: SiPostgresql, color: '#75add6' },
+                        { name: 'Docker', Icon: SiDocker, color: '#2496ed' },
+                        { name: 'Linux', Icon: SiLinux, color: '#f5ca48' },
+                      ].map(({ name, Icon, color }) => <span key={name} className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-800/50 px-3 py-1 text-xs font-medium text-slate-300"><Icon size={15} color={color} aria-hidden="true" />{name}</span>)}
+                    </div>
                   </section>
                   <p className="experience-support"><strong>IT operations &amp; support</strong> · Hardware and software troubleshooting, system maintenance, and network support.</p>
                 </div>
