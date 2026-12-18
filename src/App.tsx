@@ -218,7 +218,6 @@ export default function App() {
   const [profileImageError, setProfileImageError] = useState(false);
   const [portraitPrankPhase, setPortraitPrankPhase] = useState<'ready' | 'not-found' | 'prank'>('ready');
   const [portraitDragging, setPortraitDragging] = useState(false);
-  const [projectRequest, setProjectRequest] = useState<{ id: string } | null>(null);
   const portraitDragX = useMotionValue(0);
   const portraitTilt = useTransform(portraitDragX, [-42, 190], [-7, 11]);
 
@@ -539,11 +538,11 @@ export default function App() {
               <motion.p variants={fadeInUp}
                 className="text-base md:text-lg text-slate-400 leading-relaxed max-w-lg mx-auto md:mx-0 mb-8"
               >
-                Hi, I'm <strong className="text-white font-bold">Khew Yi Xun</strong>. I'm a Computer Science student building reliable software systems, automating business workflows, and exploring cybersecurity through hands-on engineering.
+                Hi, I'm <strong className="text-white font-bold">Khew Yi Xun</strong>. I build internal tools that automate manual work and make business data easier to verify.
               </motion.p>
 
               <motion.div variants={fadeInUp}
-                className="flex flex-col sm:flex-row flex-wrap justify-center md:justify-start gap-3 mb-10"
+                className="flex flex-col sm:flex-row flex-wrap justify-center md:justify-start gap-3 mb-5"
               >
                 <motion.button
                   whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}
@@ -566,6 +565,11 @@ export default function App() {
                   <Download size={16} />
                   <span>Download CV</span>
                 </motion.button>
+              </motion.div>
+
+              <motion.div variants={fadeInUp} className="mb-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:justify-start" role="group" aria-label="Featured case studies">
+                <a href="#project/invoicegather" className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4">InvoiceGather <ArrowRight size={15} aria-hidden="true" /></a>
+                <a href="#project/health-points" className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4">Health Points System <ArrowRight size={15} aria-hidden="true" /></a>
               </motion.div>
 
               {/* Socials */}
@@ -733,7 +737,7 @@ export default function App() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
               {[
                 { value: 6, suffix: '+', label: 'Projects Built' },
-                { value: 382, suffix: '/400', label: 'Diploma CGPA', display: '3.82' },
+                { value: 383, suffix: '/400', label: 'Diploma CGPA', display: '3.83' },
                 { value: 3, suffix: '×', label: "Diploma Dean's List" },
                 { value: 2, suffix: '', label: 'Diploma FYP Awards' },
               ].map(({ value, suffix, label, display }, i) => (
@@ -763,7 +767,6 @@ export default function App() {
 
             <ProjectsShowcase
               projects={projects}
-              projectRequest={projectRequest}
               smartPocketDetail={<><SmartPocketSpotlight linkedInUrl={SMART_POCKET_LINKEDIN_POST} webAppUrl={SMART_POCKET_WEB_APP} androidApkUrl={SMART_POCKET_APK} /><JourneyGallery items={smartPocketJourney} /></>}
               renderProjectDetail={(project) => <ProjectCard project={project} idx={0} featured={false} />}
             />
@@ -808,7 +811,7 @@ export default function App() {
                   <p className="text-slate-300 text-sm mt-2 leading-relaxed">Universiti Malaysia Pahang Al-Sultan Abdullah (UMPSA)</p>
                   <div className="mt-5 inline-flex items-center space-x-1.5 bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-bold px-3 py-1.5 rounded-lg text-xs">
                     <Star size={11} className="fill-emerald-400" />
-                    <span>Diploma CGPA: 3.82 / Dean's List</span>
+                    <span>Diploma CGPA: 3.83 / Dean's List</span>
                   </div>
                   </div>
                 </motion.div>
@@ -884,7 +887,7 @@ export default function App() {
                   <section className="experience-project" aria-labelledby="experience-invoicegather">
                     <div className="experience-project-heading">
                       <div><p className="experience-eyebrow">Featured work</p><h4 id="experience-invoicegather">InvoiceGather</h4></div>
-                      <a href="#projects" onClick={() => setProjectRequest({ id: 'invoicegather' })} className="experience-project-link">View project <ArrowRight size={16} aria-hidden="true" /></a>
+                      <a href="#project/invoicegather" className="experience-project-link">View project <ArrowRight size={16} aria-hidden="true" /></a>
                     </div>
                     <p className="experience-summary">Independently designed, developed, and deployed a full-stack system that streamlines e-commerce operations and financial review.</p>
                     <ul className="experience-points">
@@ -906,12 +909,12 @@ export default function App() {
                   <section className="experience-project" aria-labelledby="experience-health-points">
                     <div className="experience-project-heading">
                       <div><p className="experience-eyebrow">Featured work</p><h4 id="experience-health-points">Health Points System</h4></div>
-                      <a href="#projects" onClick={() => setProjectRequest({ id: 'health-points' })} className="experience-project-link">View project <ArrowRight size={16} aria-hidden="true" /></a>
+                      <a href="#project/health-points" className="experience-project-link">View project <ArrowRight size={16} aria-hidden="true" /></a>
                     </div>
-                    <p className="experience-summary">Built and deployed the internal retail loyalty workflow, from importing sales to recording points in a central ledger.</p>
+                    <p className="experience-summary">Replaced manual receipt-based points processing with automatic accrual from POS bills and a traceable points ledger.</p>
                     <ul className="experience-points">
-                      <li>Automated member and sales processing, with validation, duplicate prevention and an exception review workflow.</li>
-                      <li>Integrated the staff ledger with member-facing transaction history and verified the matching views in UAT.</li>
+                      <li>Automated bill imports, points calculation and posting, so staff no longer calculate points by hand for covered purchases.</li>
+                      <li>Reduced the need for customers to submit receipts and for staff to handle paid WhatsApp exchanges. Built self-service points and purchase history, with the member experience verified in UAT.</li>
                       <li>Configured encrypted offsite database backups and verified recovery through an isolated restore drill.</li>
                     </ul>
                     <div className="experience-technologies" aria-label="Health Points System technologies">
